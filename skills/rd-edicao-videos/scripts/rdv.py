@@ -100,7 +100,8 @@ def cmd_decupagem(a):
 
 def cmd_receber(a):
     r = entrada.receber(a.origem, _dir(a), alvo_mb=a.alvo_mb, comprimir_sempre=not a.sem_comprimir,
-                        manter_original=a.manter_original)
+                        manter_original=a.manter_original,
+                        tamanho_esperado=a.tamanho_esperado)
     for e in r["etapas"]:
         print("·", e)
     o, b = r["original"], r["edicao"]
@@ -139,6 +140,7 @@ def main():
     x.add_argument("--alvo-mb", type=float, help="tamanho alvo da cópia de edição (padrão: qualidade CRF 20)")
     x.add_argument("--sem-comprimir", action="store_true", help="só remonta/valida, sem recodificar")
     x.add_argument("--manter-original", action="store_true", help="guarda o original remontado (usa disco)")
+    x.add_argument("--tamanho-esperado", type=int, help="bytes do original (ex.: fileSize do Drive) p/ checar se chegou tudo")
     x.set_defaults(f=cmd_receber)
     x = s.add_parser("diagnosticar"); x.add_argument("bruto"); x.add_argument("--saida", required=True)
     x.set_defaults(f=cmd_diagnosticar)

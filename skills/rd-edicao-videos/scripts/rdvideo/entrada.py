@@ -50,6 +50,8 @@ def _expandir(origens):
         if s not in vistos:
             vistos.add(s)
             unicos.append(s)
+    if len(unicos) > 1 and all(_sufixo(u) is not None for u in unicos):
+        unicos.sort(key=_sufixo)
     return unicos
 
 
@@ -67,7 +69,7 @@ def _mb(n):
 
 def _nome_base(partes):
     """bruto.mov.parte_aa -> bruto.mov ; bruto.mov.001 -> bruto.mov"""
-    nome = Path(partes[0]).name
+    nome = re.sub(r"^[0-9a-f]{8}-", "", Path(partes[0]).name)   # prefixo de upload do chat
     nome = re.sub(r"\.(parte_?[a-z]{2,3}|part\d+|\d{3})$", "", nome, flags=re.I)
     return nome
 
@@ -127,8 +129,8 @@ def _sufixo(p):
     return n
 
 
-def validar_partes(partes):
-    """Antes de remontar: sequência sem buracos e partes intermediárias do mesmo tamanho."""
+def validar_partes(partes, tamanho_esperado=None):
+    """Antes de remontar: sequência sem buracos, partes do mesmo tamanho e fim do arquivo presente."""
     sufs = [_sufixo(p) for p in partes]
     if all(x is not None for x in sufs):
         esperados = list(range(sufs[0], sufs[0] + len(sufs)))
@@ -145,6 +147,18 @@ def validar_partes(partes):
         raise RuntimeError(f"Partes com tamanho diferente do esperado (envio incompleto?): {', '.join(ruins)}.")
     if len(tamanhos) > 1 and tamanhos[-1] > tamanhos[0]:
         raise RuntimeError("A última parte é maior que as outras: a ordem das partes parece errada.")
+    total = sum(tamanhos)
+    if tamanho_esperado:
+        if total < tamanho_esperado:
+            n = -(-tamanho_esperado // tamanhos[0])
+            raise RuntimeError(f"Chegaram {len(partes)} de {n} partes ({_mb(total)} de {_mb(tamanho_esperado)} MB). "
+                               f"Faltam {_mb(tamanho_esperado - total)} MB.")
+        if total > tamanho_esperado:
+            raise RuntimeError("As partes somam mais que o original: há parte repetida ou de outro vídeo.")
+    elif len(set(tamanhos)) == 1 and tamanhos[0] % (1024 * 1024) == 0:
+        raise RuntimeError(f"Todas as {len(partes)} partes têm exatamente {tamanhos[0] // (1024 * 1024)} MiB: "
+                           "a última parte de um split costuma ser menor, então provavelmente faltam partes "
+                           "no fim. Se tiver certeza de que estão todas, use --tamanho-esperado BYTES.")
 
 
 def _juntar(partes, destino):
@@ -191,7 +205,8 @@ def comprimir(origem, destino, alvo_mb=None, crf=20, preset="veryfast"):
 
 
 # ---------------------------------------------------------------- orquestração
-def receber(origens, saida_dir, alvo_mb=None, comprimir_sempre=True, manter_original=False):
+def receber(origens, saida_dir, alvo_mb=None, comprimir_sempre=True, manter_original=False,
+            tamanho_esperado=None):
     saida = Path(saida_dir)
     saida.mkdir(parents=True, exist_ok=True)
     tmp = saida / "_entrada"
@@ -211,7 +226,7 @@ def receber(origens, saida_dir, alvo_mb=None, comprimir_sempre=True, manter_orig
         faltando = [p for p in itens if not Path(p).exists()]
         if faltando:
             raise FileNotFoundError(f"Partes não encontradas: {faltando}")
-        validar_partes(itens)
+        validar_partes(itens, tamanho_esperado)
         arq = _juntar(itens, tmp / _nome_base(itens))
         log["etapas"].append(f"{len(itens)} partes remontadas ({_mb(arq.stat().st_size)} MB)")
 
