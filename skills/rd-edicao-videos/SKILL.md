@@ -60,8 +60,32 @@ eles o QA reprova a entrega, com o motivo explícito. Sempre baixe `fonte_totvs`
 
 ## Recebendo o vídeo bruto
 
-- **Upload no chat:** use o arquivo direto.
-- **Link do Drive:** baixe com `download_file_content`. Acima de 10 MB o conector recusa. Nesse caso, peça o upload no chat. Para revisar só a fala, uma transcrição do Drive (`read_file_content` em vídeo) também serve: salve como `.srt` e use `rdv.py transcrever --importar`.
+Sempre normalize a entrada com `rdv.py receber`, que gera `<D>/bruto.mp4` e `<D>/entrada.json`. A partir daí, use `<D>/bruto.mp4` como BRUTO em todas as etapas.
+
+```bash
+python3 scripts/rdv.py receber <arquivo>                      --saida <D>   # upload direto
+python3 scripts/rdv.py receber "<pasta>/video.mov.parte_*"    --saida <D>   # partes fatiadas
+python3 scripts/rdv.py receber <link-compartilhado>           --saida <D>   # se a rede permitir o host
+```
+
+O comando:
+- remonta partes (`split`: `.parte_aa`…; 7-Zip: `.001`…) e valida a sequência antes;
+- aceita zip;
+- confere o hash do original;
+- aplica a rotação do celular;
+- gera a cópia de edição em H.264, com lado maior ≤ 1920 e ≤ 30 fps, de 3 a 5 vezes menor que um .mov de iPhone.
+
+Se faltar uma parte ou uma parte estiver truncada, o erro diz qual.
+
+**Arquivo grande (acima do limite de upload do chat ou dos 10 MB do conector do Drive):** passe para a pessoa o script `scripts/preparar-envio.sh`, que ela roda **no computador dela**:
+
+```bash
+bash preparar-envio.sh "MeuVideo.mov"        # comprime (se tiver ffmpeg) e fatia em partes de 25 MB
+```
+
+Ela envia as partes no chat e você roda `receber` com o glob das partes. O script não envia nada sozinho nem mexe no Drive.
+
+- **Link do Drive:** arquivos de até 10 MB vêm por `download_file_content`. Acima disso, use `preparar-envio.sh` ou um link compartilhado. Para revisar só a fala, a transcrição do Drive (`read_file_content` em vídeo) já serve para montar o plano antes do arquivo chegar.
 - **Vários vídeos ou cortes de um vídeo longo:** trate cada peça como um trabalho, com pasta de saída própria.
 
 ## Fluxo com portões de aprovação (economia de tempo e créditos)

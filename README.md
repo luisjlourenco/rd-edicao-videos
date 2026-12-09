@@ -78,11 +78,21 @@ Envie o zip ou copie a pasta para o diretório de skills da ferramenta. Requisit
 libass e acesso ao Hugging Face no primeiro uso (modelo de transcrição). Sem conector do Drive, baixe os assets
 manualmente e instale com `python3 scripts/rdv.py assets instalar --chave <chave> --de <arquivo>`.
 
+## Enviando vídeos grandes
+O chat e o conector do Drive têm limite de tamanho. No **seu computador** (macOS/Linux), rode:
+```bash
+bash skills/rd-edicao-videos/scripts/preparar-envio.sh "MeuVideo.mov"
+```
+O script comprime para 1080p se você tiver ffmpeg (`brew install ffmpeg`) e fatia em partes de 25 MB
+(o tamanho é configurável: `... "MeuVideo.mov" 20`). Envie as partes no chat. Do lado da IA,
+`rdv.py receber` remonta, valida (parte faltando ou truncada é apontada pelo nome) e comprime para edição.
+
 ## Uso direto do motor (sem IA)
 ```bash
 S=skills/rd-edicao-videos/scripts/rdv.py
+python3 $S receber "video.mov.parte_*" --saida entrega/meu-video   # gera entrega/meu-video/bruto.mp4
 python3 $S assets status
-python3 $S tudo bruto.mp4 --saida entrega/meu-video --formato vertical --canais instagram,tiktok
+python3 $S tudo entrega/meu-video/bruto.mp4 --saida entrega/meu-video --formato vertical --canais instagram,tiktok
 ```
 
 ## Limites conhecidos

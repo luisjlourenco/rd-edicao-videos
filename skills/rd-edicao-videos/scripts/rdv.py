@@ -4,6 +4,7 @@
 Fluxo (cada etapa grava em --saida; os agentes leem e editam o plano.json entre elas):
   rdv.py assets status                         # o que falta baixar do Drive
   rdv.py assets instalar --chave X --de ARQ    # coloca um arquivo baixado no cache
+  rdv.py receber ARQ|PARTES…|LINK --saida DIR  # remonta/baixa e comprime o bruto -> DIR/bruto.mp4
   rdv.py diagnosticar BRUTO --saida DIR        # formato, áudio, enquadramento, folha de contato
   rdv.py transcrever BRUTO --saida DIR         # transcrição com minutagem por palavra
   rdv.py analisar --saida DIR --formato vertical --canais instagram,tiktok
@@ -21,7 +22,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from rdvideo import analise, comum, decupagem, diagnostico, qa, render, transcricao  # noqa: E402
+from rdvideo import analise, comum, decupagem, diagnostico, entrada, qa, render, transcricao  # noqa: E402
 
 
 def _dir(a):
@@ -97,6 +98,19 @@ def cmd_decupagem(a):
     print(Path(p).read_text(encoding="utf-8"))
 
 
+def cmd_receber(a):
+    r = entrada.receber(a.origem, _dir(a), alvo_mb=a.alvo_mb, comprimir_sempre=not a.sem_comprimir,
+                        manter_original=a.manter_original)
+    for e in r["etapas"]:
+        print("·", e)
+    o, b = r["original"], r["edicao"]
+    print(f"Original: {r['arquivo_original']} · {r['tamanho_original_mb']} MB · {o.get('largura')}x{o.get('altura')} "
+          f"· {o.get('fps')} fps · {comum.mmss(o['duracao'])}")
+    print(f"Edição:   {r['bruto']} · {r['tamanho_bruto_mb']} MB ({r['reducao_pct']}% menor) · "
+          f"{b.get('largura')}x{b.get('altura')} · {b.get('fps')} fps")
+    return 0
+
+
 def cmd_tudo(a):
     d = _dir(a)
     diagnostico.diagnosticar(a.bruto, d)
@@ -119,6 +133,13 @@ def main():
     x.add_argument("--de")
     x.add_argument("--json", action="store_true")
     x.set_defaults(f=cmd_assets)
+    x = s.add_parser("receber", help="arquivo, partes fatiadas (split/7-Zip), zip ou link compartilhado")
+    x.add_argument("origem", nargs="+", help="arquivo, várias partes (ou glob 'video.mov.parte_*') ou URL")
+    x.add_argument("--saida", required=True)
+    x.add_argument("--alvo-mb", type=float, help="tamanho alvo da cópia de edição (padrão: qualidade CRF 20)")
+    x.add_argument("--sem-comprimir", action="store_true", help="só remonta/valida, sem recodificar")
+    x.add_argument("--manter-original", action="store_true", help="guarda o original remontado (usa disco)")
+    x.set_defaults(f=cmd_receber)
     x = s.add_parser("diagnosticar"); x.add_argument("bruto"); x.add_argument("--saida", required=True)
     x.set_defaults(f=cmd_diagnosticar)
     x = s.add_parser("transcrever"); x.add_argument("bruto", nargs="?"); x.add_argument("--saida", required=True)
