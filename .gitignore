@@ -1,0 +1,22 @@
+# saídas e trabalho
+entrega/
+dist/
+*.mp4
+*.mov
+*.mkv
+*.wav
+*.m4a
+*.mp3
+# assets de marca (baixados do Drive em tempo de execução, não versionar)
+assets/
+*.ttf
+*.otf
+*.zip
+# transcrições de reuniões (contêm dados pessoais)
+*Anotac*
+*Transcri*
+# python
+__pycache__/
+*.pyc
+.venv/
+.DS_Store

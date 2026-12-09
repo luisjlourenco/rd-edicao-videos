@@ -1,0 +1,8 @@
+{
+  "_sobre": "Especificações de entrega por canal. Formato e resolução vêm do guia (Seção 01). Limites de duração são referência de mercado (dez/2026) — confirme na plataforma se um vídeo estiver perto do limite.",
+  "youtube":   {"formato": "horizontal", "w": 1920, "h": 1080, "dur_max_s": null, "legenda_queimada": false, "copy": "titulo (até 100 caracteres, ideal até 70) + descrição com capítulos 00:00 + tags"},
+  "linkedin":  {"formato": "horizontal|vertical", "w": null, "h": null, "dur_max_s": 600, "legenda_queimada": "segue o formato", "copy": "post com gancho na 1ª linha, 3 a 5 parágrafos curtos, até 3 hashtags; subir o .srt como legenda"},
+  "instagram": {"formato": "vertical", "w": 1080, "h": 1920, "dur_max_s": 180, "legenda_queimada": true, "copy": "legenda com gancho na 1ª linha, CTA, 3 a 5 hashtags"},
+  "tiktok":    {"formato": "vertical", "w": 1080, "h": 1920, "dur_max_s": 600, "legenda_queimada": true, "copy": "legenda curta (até 150 caracteres) + 3 a 5 hashtags"},
+  "shorts":    {"formato": "vertical", "w": 1080, "h": 1920, "dur_max_s": 180, "legenda_queimada": true, "copy": "título curto + #Shorts"}
+}

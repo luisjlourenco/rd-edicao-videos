@@ -1,0 +1,73 @@
+{
+  "_sobre": "Assets que o motor de renderização (scripts/rdv.py) usa diretamente. Cada chave aponta para um arquivo oficial da pasta-fonte do guia. Baixe pelo conector do Google Drive (download_file_content, limite de 10 MB) e salve em $RD_ASSETS_DIR/<subpasta>/<arquivo>. Itens com excede_10mb=true precisam ser enviados manualmente pela pessoa.",
+  "fontes": {
+    "fonte_totvs": {"arquivo": "totvs-fonte-ttf.zip", "id": "1REoKx2M00OTTqml2JJD2E5l6oMwhBerb", "subpasta": "fonts", "extrair": true, "uso": "Fonte principal. Legenda vertical usa TOTVS ExtraBold."},
+    "fonte_dm_serif": {"arquivo": "DM_Serif_Display.zip", "id": "1G3hTBL_G8sr5GilNWkcrrye4ceMi7Pgl", "subpasta": "fonts", "extrair": true, "uso": "Destaques em vídeos verticais."}
+  },
+  "assinaturas": {
+    "intro_16x9": {"arquivo": "INTRO_Logo-RD Station_16x9.mov", "id": "1e5KVaNY_c2RCeORSTCtXBVVsHv3RYRSa", "subpasta": "assinaturas", "formato": "horizontal", "posicao": "inicio", "uso": "Assinatura de abertura YouTube (logo branco animado com transparência, 1,3 s)."},
+    "encerramento_horizontal": {"arquivo": "ENCERRAMENTO-RD+TOTVS_Horizontal.mov", "id": "1mTV1BqlhxDGq0AxoIjDWVLjHQYv-dpjm", "subpasta": "assinaturas", "formato": "horizontal", "posicao": "fim", "excede_10mb": true, "uso": "Assinatura final YouTube (RD + TOTVS)."},
+    "assinatura_final_vertical_curta": {"arquivo": "Assinatura_FINAL_vertical-CURTA-RD-Station-Uma-operacao-TOTVS.mp4", "id": "1nyqBm95gQyrHCMqFy1_5o_nHv89ip3nT", "subpasta": "assinaturas", "formato": "vertical", "posicao": "fim", "padrao": true, "uso": "Padrão para verticais: RD Station, uma operação TOTVS, no final."},
+    "assinatura_vertical_curta_1": {"arquivo": "INTRO1-vertical-RD-Station-Uma-operacao-TOTVS.mp4", "id": "1OrnzHwohShPFH-VPWWv8pnIAwekCpqQ7", "subpasta": "assinaturas", "formato": "vertical", "posicao": "fim", "uso": "Alternativa curta 1 (o guia não define quando usar 1 ou 2)."},
+    "assinatura_vertical_curta_2": {"arquivo": "INTRO2-vertical-RD-Station-Uma-operacao-TOTVS.mp4", "id": "1mHuwHae7Hg24gcW52JY0eSfmTVrkIfMc", "subpasta": "assinaturas", "formato": "vertical", "posicao": "fim", "uso": "Alternativa curta 2 (o guia não define quando usar 1 ou 2)."},
+    "assinatura_so_rd_vertical": {"arquivo": "INTRO_Logo_RD Station_vertical.mov", "id": "1CFY_5_wmlKwdI3RHXbqRkJpjkHjO50Ve", "subpasta": "assinaturas", "formato": "vertical", "posicao": "fim", "excecao": true, "uso": "Exceção: só a marca da RD. Use apenas se pedido."}
+  },
+  "transicoes": {
+    "transicao_rapida_clique": {"arquivo": "transicao-rapida-clique-rd-station.mp4", "id": "1S1a_B9qrjaUK9ZhHOE37Suuk491vQnK3", "subpasta": "transicoes", "formato": "horizontal", "duracao": 1.6, "uso": "Transição YouTube entre blocos/capítulos (ciano com logo)."},
+    "transicao_hexagono_azul_marinho": {"arquivo": "Transicao-rd-satation-Hexagono-Azul-Marinho.mov", "id": "1JKDNa_sa1oMr9hYSOx0qxQ11p25Bqt1M", "subpasta": "transicoes", "formato": "horizontal", "excede_10mb": true, "uso": "Transição YouTube (hexágono azul-marinho)."}
+  },
+  "trilhas_lofi": {
+    "lofi_space_child_2_08": {"arquivo": "Cast_Of_Characters_Space_Child_instrumental_full_2_08.mp3", "id": "1I7gxFiSYut8XRJXKoTGwYP6dLBAbme5t", "subpasta": "audio/lofi"},
+    "lofi_red_note_2_05": {"arquivo": "Dallas_tyles_Red_Note_instrumental_2_05.mp3", "id": "1_1tNJtaSAAqi5-FL45FgpY5pfuyKTqbY", "subpasta": "audio/lofi"},
+    "lofi_samsons_buzzcut_3_46": {"arquivo": "GRIDKIDS_Samson_s_Buzzcut_instrumental_3_46.mp3", "id": "1paaASJI9qxCdonH0YA6cj3NjhGmg8q-h", "subpasta": "audio/lofi"},
+    "lofi_samsons_buzzcut_verse_0_45": {"arquivo": "GRIDKIDS_Samson_s_Buzzcut_instrumental_verse_0_45.mp3", "id": "1ltl1rTd3lfuAEIvHnaEBn8pR9Sm-DSMh", "subpasta": "audio/lofi"},
+    "lofi_morning_routine_0_33": {"arquivo": "Ghost_Beatz_Morning_Routine_And_Chill_instrumental_0_33.mp3", "id": "1bgtOezzNs79nQlihMKCWBnJE1qZs7U8u", "subpasta": "audio/lofi"},
+    "lofi_morning_routine_2_20": {"arquivo": "Ghost_Beatz_Morning_Routine_And_Chill_instrumental_2_20.mp3", "id": "1RcGfhVq4uJWuW5KS3WKt7pYqjeQqSYtS", "subpasta": "audio/lofi"},
+    "lofi_street_talk_0_45": {"arquivo": "Ghost_Beatz_Street_Talk_instrumental_0_45.mp3", "id": "1vhbJQVlXoesyZYsWsKGJG3bb9REp8IZt", "subpasta": "audio/lofi"},
+    "lofi_violet_collybia_1_45": {"arquivo": "Isaac_Joel_Violet_Collybia_instrumental_1_45.mp3", "id": "1lENbtRnbuV1SsTLoQV269LujpBwCWFuQ", "subpasta": "audio/lofi"},
+    "lofi_cartoons_intro_0_32": {"arquivo": "JeesGuy_Cartoons_instrumental_intro_0_32.mp3", "id": "1pC2wz02THiTWpzDUyE1OXNNzcmxgyXAH", "subpasta": "audio/lofi"},
+    "lofi_quiet_bites_3_17": {"arquivo": "Sam_Barsh_Quiet_Bites_instrumental_3_17.mp3", "id": "1Ucu5Tbsu4BwmW38EgA0GDymIXiPVkHIO", "subpasta": "audio/lofi"},
+    "lofi_gonna_make_it_vocals_3_23": {"arquivo": "Dr_Delight_Gonna_Make_It_Today_background_vocals_3_23.mp3", "id": "1Do9HwqJ2_wHukpDaZ16IvXqRbluZSXKM", "subpasta": "audio/lofi", "vocais": true},
+    "lofi_wise_serpent_vocals_0_45": {"arquivo": "Ghost_Beatz_Wise_As_A_Serpent_background_vocals_intro_0_45.mp3", "id": "1fuhY6gdCoaBMsOHMeLwHg1J7171oMZ63", "subpasta": "audio/lofi", "vocais": true},
+    "lofi_quiet_bites_vocals_3_17": {"arquivo": "Sam_Barsh_Quiet_Bites_background_vocals_3_17.mp3", "id": "151-dYiwpHCsGL8EDlmZvTSn6GuTEp3mD", "subpasta": "audio/lofi", "vocais": true}
+  },
+  "trilhas_dinamicas": {
+    "din_high_expectations_3_05": {"arquivo": "Anthony_Catacoli_High_Expectations_instrumental_3_05.mp3", "id": "1x6czYl2sNr1or0iipAtuWCg80GXa1mTi", "subpasta": "audio/dinamica"},
+    "din_spaceflow_3_00": {"arquivo": "Daniele_Musto_Spaceflow_instrumental_3_00.mp3", "id": "1p6WqJu__DqGvj5QT1ZSA_0vE7MkM7KNG", "subpasta": "audio/dinamica"},
+    "din_square_dance_3_04": {"arquivo": "Desert_Dive_Square_Dance_instrumental_3_04.mp3", "id": "1ULSmKj9YdCdhvS5ZLBnydLseatxhQL5x", "subpasta": "audio/dinamica"},
+    "din_raise_slurple_2_22": {"arquivo": "JAYA_Raise_Slurple_instrumental_2_22.mp3", "id": "1pbBRPWqyZqcFbqnIvNsRGv83tXjE5jid", "subpasta": "audio/dinamica"},
+    "din_lets_get_together_3_11": {"arquivo": "Lunareh_Let_s_Get_Together_instrumental_3_11.mp3", "id": "1KV2ZdmXsR7ow2a3XIY08CaKfrR1B5bT5", "subpasta": "audio/dinamica"},
+    "din_read_the_room_3_12": {"arquivo": "Midnight_Noir_ReadTheRoom_instrumental_3_12.mp3", "id": "1ufi00l8qbAWH6Jf6lCKAj6piuwrpTXcZ", "subpasta": "audio/dinamica"},
+    "din_helium_2_38": {"arquivo": "Neon_Beach_Helium_instrumental_2_38.mp3", "id": "10cShCN7J8MbYmmosyp8vT4bUM8N-s1Iz", "subpasta": "audio/dinamica"},
+    "din_panic_2_28": {"arquivo": "Reel_Life_Panic_instrumental_2_28.mp3", "id": "1aTJ2Y0WIraJvZi_hTsVAN30NtUZSbXkX", "subpasta": "audio/dinamica"},
+    "din_lonely_dice_3_01": {"arquivo": "Sam_Barsh_Lonely_Dice_instrumental_3_01.mp3", "id": "1slsTuLiNM_MXV5TB9Ak4VZpRnb_PlfA7", "subpasta": "audio/dinamica"},
+    "din_indie_rock": {"arquivo": "The Indie Rock (without voices).mp3", "id": "1jNksnL5xXbMP1Vx618zWCdualOIB43A3", "subpasta": "audio/dinamica"},
+    "din_gimme_that_bottle": {"arquivo": "mixkit-gimme-that-bottle-799.mp3", "id": "1rrCWtT8lrKJF5cveEM8r7PaIP5Xaa3Iz", "subpasta": "audio/dinamica"},
+    "din_rock_the_game": {"arquivo": "mixkit-rock-the-game-49.mp3", "id": "1hc6JOPtefonsn02LImMYgpTQFeSXqML4", "subpasta": "audio/dinamica"},
+    "din_strawberry_cocktails_vocals_2_26": {"arquivo": "Casey_Heyo_Strawberry_Cocktails_background_vocals_2_26.mp3", "id": "1_z8jmdPBSc56fpBzJZhwS70zODV6ADlI", "subpasta": "audio/dinamica", "vocais": true},
+    "din_street_cred_vocals_1_48": {"arquivo": "Reveille_Street_Cred_background_vocals_1_48.mp3", "id": "1mv5V085qWZbhzHRqTuCzU6opXSUXx_1g", "subpasta": "audio/dinamica", "vocais": true}
+  },
+  "efeitos": {
+    "sfx_mouse_click": {"arquivo": "Mouse_Click_Single_Low_01.wav", "id": "1hR3j6rkDPUFPN9-n0Hmg8-M-WpPSUSD8", "subpasta": "audio/sfx", "categoria": "Mouse click"},
+    "sfx_pop": {"arquivo": "POP.mp3", "id": "1GhF5ZY9WlQ54LL22_slUI6XToME9YGzz", "subpasta": "audio/sfx", "categoria": "Typing"},
+    "sfx_typing": {"arquivo": "Typing.wav", "id": "1frx95AQZeO0-wPlMCgkqwDUPRjo3YPB6", "subpasta": "audio/sfx", "categoria": "Typing"},
+    "sfx_typewriter_short": {"arquivo": "Vintage_Typewriter_Typing_Short_02.wav", "id": "1iPw3wExtahJN4fbr-cGzCaL1KyYeYu5F", "subpasta": "audio/sfx", "categoria": "Pop"},
+    "sfx_correct_answer": {"arquivo": "mixkit-correct-answer-tone-2870.wav", "id": "12p_YXPA5Yfxw-lAdcJPqC4_fZ9_iDsFg", "subpasta": "audio/sfx", "categoria": "Pop"},
+    "sfx_rise_resonant": {"arquivo": "CINEMATIC_MISC_Resonant_Rise_01.wav", "id": "1reJMfEsSED7CMtDPSwEPp1GaLeETBtSv", "subpasta": "audio/sfx", "categoria": "Rise"},
+    "sfx_rise_drone_tension": {"arquivo": "Drone_Tension_Rise_01.wav", "id": "1DftlwTTusKKVLflQ--vc2V-TBRxXF31L", "subpasta": "audio/sfx", "categoria": "Rise"},
+    "sfx_rise_drone_impact": {"arquivo": "Drone_Tension_Rise_Impact_01.wav", "id": "1bgGNZ8T6U18cL9tkBCdZnUJxsuKCUEaG", "subpasta": "audio/sfx", "categoria": "Rise"},
+    "sfx_rise_reverb_noise": {"arquivo": "Reverb_Noise_Riser_01.wav", "id": "1bXGLv_1BixBUr02Nl8ICfefZ8bNjpovF", "subpasta": "audio/sfx", "categoria": "Rise"},
+    "sfx_rise_low_strings": {"arquivo": "Rise_Impact_Low_Strings_01.wav", "id": "184d-ZAJmi4tKu6c5gCeOgfZorEJu_EHX", "subpasta": "audio/sfx", "categoria": "Rise"},
+    "sfx_riser_11": {"arquivo": "Riser 11.wav", "id": "19WXJHOfti0GlnI2wy5JB53T0C0Ln5xIC", "subpasta": "audio/sfx", "categoria": "Rise"},
+    "sfx_low_fast": {"arquivo": "Low_Fast_02.wav", "id": "1y5calBEiOkpBpz3gyCdD5YJSpMndg3zb", "subpasta": "audio/sfx", "categoria": "Swoosh"},
+    "sfx_soft_slide": {"arquivo": "Soft Slide 02 - Short 02.wav", "id": "15gAvc0QM0BO8hT8blj-Ronh20NQTbQSp", "subpasta": "audio/sfx", "categoria": "Swoosh"},
+    "sfx_swish": {"arquivo": "Swish_CsF9w_02.wav", "id": "1WQ1fkhdH38zYA9czxv7Z9126CJcZc77C", "subpasta": "audio/sfx", "categoria": "Swoosh"},
+    "sfx_swoosh": {"arquivo": "Swoosh 01 - 01.wav", "id": "1s4HD_VfNK30sJd1_Uv5gor-kGElYnOSO", "subpasta": "audio/sfx", "categoria": "Swoosh"},
+    "sfx_swoosh_transition": {"arquivo": "Swoosh Transition 23.wav", "id": "1dHVuBui5oycNJwHOPhGqlXHxJJ056N1R", "subpasta": "audio/sfx", "categoria": "Swoosh"},
+    "sfx_explosion_tight": {"arquivo": "Distorted_Explosion_Tight_01.wav", "id": "1dT3zUFBo70ga5bmwYpXykqaRpDHHoLtp", "subpasta": "audio/sfx", "categoria": "Outros"},
+    "sfx_camera_shutter": {"arquivo": "Sony_Alpha_Shutter_Focus_One_Shot_01.wav", "id": "1yyT0XVKOXiYIKDL7wOt0rTyDB0NcPqjA", "subpasta": "audio/sfx", "categoria": "Outros"}
+  },
+  "referencias": {
+    "area_segura_vertical": {"arquivo": "Area-segura-vertical-tiktok-reels-stories.png", "id": "1Q9cJI0kmca-SDHkf12Qmsz__KpoQyIEH", "subpasta": "ref"}
+  }
+}
