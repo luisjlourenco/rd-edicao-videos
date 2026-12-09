@@ -24,6 +24,8 @@ O motor (`render.py`) mapeia para o tempo de saída depois dos cortes, das veloc
   "textos_tela": [                        // vertical: queimados; horizontal: só prévia (03 estilo / 05 conteúdo)
     {"inicio": 0.0, "fim": 2.2, "texto": "Ainda atualiza|o CRM na mão?", "estilo": "gancho", "destaques": ["CRM"], "cor": "#FFFFFF"}
   ],                                      // estilo: gancho | destaque_serif | palavra_chave
+                                          // opcional "posicao": topo (padrão) | centro | baixo, ou "y" em px,
+                                          // para não cobrir o rosto; o QA confere sobreposição com a legenda
   "mogrts": [{"inicio": 6.1, "fim": 10.0, "template": "lower_third", "texto": "Nome · Cargo, RD Station"}], // chaves de mogrts.json (05)
   "broll":  [{"inicio": 20.0, "fim": 24.0, "descricao": "Tela animada de agente de IA", "fonte": "<link do Drive ou 'capturar: …'>"}], // (05)
 

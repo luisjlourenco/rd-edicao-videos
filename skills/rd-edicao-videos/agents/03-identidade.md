@@ -44,6 +44,7 @@ Estilos disponíveis no motor:
 
 - Campos: `inicio`, `fim` (tempo do bruto), `texto`, `estilo`, opcional `destaques` (palavras em ciano) e `cor` (HEX da paleta).
 - Quebra de linha no texto: use `|`. Máximo de **2 linhas** e **~5 palavras** por texto. Tem que ler no celular em 1 segundo.
+- **Nunca cubra o rosto.** Confira na folha de contato onde está a cabeça. Se ela ocupar o alto do quadro (pessoa sentada, plano aberto), use `"posicao": "centro"` ou `"baixo"` (sobre o peito, acima da legenda).
 - **Nunca sobreponha** texto e legenda (Seção 05). O QA mede as caixas. Se colidirem, o motor reprova: desligue a legenda naquele trecho encurtando o texto, ou mude o tempo.
 - Nada de entrada lenta: o texto aparece junto com a fala correspondente.
 

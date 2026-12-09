@@ -186,6 +186,13 @@ def gerar_ass(W, H, blocos, textos, destino, formato="vertical"):
             an, y, tam_max = 8, area["y0"] + 40, 120
         else:
             an, y, tam_max = 8, area["y0"] + 140, 110
+        # posição por texto: evita cobrir o rosto quando a cabeça está no alto do quadro
+        pos = {"topo": None, "centro": 720, "baixo": 880}.get(t.get("posicao"))
+        if t.get("y") is not None:
+            an, y = 8, int(t["y"])
+        elif pos is not None and estilo != "Palavra":
+            an, y = 8, pos
+            tam_max = min(tam_max, 100)
         larg = larg_max if formato == "vertical" else W * 0.8
         tam = min(med.caber(l, tam_max, larg) for l in linhas_txt)
         cor = _c(t.get("cor", marca.CORES["branco"]))
