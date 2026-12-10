@@ -187,12 +187,18 @@ def _t(s):
     return f"{int(h)}:{int(m):02d}:{r:05.2f}"
 
 
+def ciano_ass():
+    return _c(marca.LEGENDA["cor_destaque"])
+
+
 def _texto_colorido(palavras):
     ciano = _c(marca.LEGENDA["cor_destaque"])
     branco = _c(marca.LEGENDA["cor"])
     partes = []
     for p in palavras:
-        partes.append(f"{{\\c{ciano}}}{p['p']}{{\\c{branco}}}" if p["destaque"] else p["p"])
+        # destaque como no Modelo-legenda-opus.png: ciano e um pouco maior que as vizinhas
+        partes.append(f"{{\\c{ciano}\\fscx112\\fscy112}}{p['p']}{{\\c{branco}\\fscx100\\fscy100}}"
+                      if p["destaque"] else p["p"])
     return " ".join(partes)
 
 
@@ -206,15 +212,19 @@ def gerar_ass(W, H, blocos, textos, destino, formato="vertical", cineticos=None,
     x = W // 2
     larg_max = 2 * min(x - area["x0"], area["x1"] - x)        # 600 px em 1080x1920
     for b in blocos:
-        tam = med_leg.caber(b["texto"], 78, larg_max)
+        # modelo 02 (CapCut "Legendas animadas simples [RD]"): TOTVS ExtraBold 14,5 u ≈ 88 px,
+        # sombra preta 89%, quase dura, projetada a −45° (para baixo/direita)
+        tam = med_leg.caber(b["texto"], 88, larg_max - 40)
         y = y_legenda or leg["y_base"]
         desce = leg["entrada_desce_px"]
         ent = int(leg["entrada_s"] * 1000)
         anim = f"\\move({x},{y - desce},{x},{y},0,{ent})\\fad({ent},0)\\fs{tam}"
         txt = _texto_colorido(b["palavras"])
+        so = max(4, round(tam * 0.068))
+        txt_sombra = _texto_colorido(b["palavras"]).replace(ciano_ass(), "&H000000&").replace(_c(leg["cor"]), "&H000000&")
         sombra = (f"Dialogue: 0,{_t(b['inicio'])},{_t(b['fim'])},Legenda,,0,0,0,,"
-                  f"{{\\an2\\move({x},{y - desce + 5},{x},{y + 5},0,{ent})\\fad({ent},0)\\fs{tam}"
-                  f"\\blur8\\c&H000000&\\alpha&H70&}}{b['texto']}\n")
+                  f"{{\\an2\\move({x + so},{y - desce + so},{x + so},{y + so},0,{ent})\\fad({ent},0)\\fs{tam}"
+                  f"\\blur2.2\\bord0\\c&H000000&\\alpha&H1C&}}{txt_sombra}\n")
         linhas.append(sombra)
         linhas.append(f"Dialogue: 1,{_t(b['inicio'])},{_t(b['fim'])},Legenda,,0,0,0,,{{\\an2{anim}}}{txt}\n")
         largura = med_leg.largura(b["texto"], tam)

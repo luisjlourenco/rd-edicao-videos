@@ -23,7 +23,7 @@ de `textos_tela` e de `cor`. Revisa o que os agentes 04 e 05 propuseram antes do
 ## Legendas
 - **Vertical (Instagram, TikTok, Shorts, LinkedIn vertical): sempre ativas.**
   - Uma linha, **até 12 caracteres**, caixa alta.
-  - Branco com sombra suave; palavra-chave em ciano.
+  - Branco, TOTVS ExtraBold ~88 px, com a sombra do modelo CapCut 02 "Legendas animadas simples [RD]": preta a 89%, quase dura, projetada para baixo/direita (~6 px). Palavra-chave em ciano e 12% maior, como no `Modelo-legenda-opus.png`.
   - Pelo menos **1,4 s** na tela, quando a fala permite.
   - y ≈ 1200, dentro da área segura.
   - Entrada de 0,13 s com opacidade e descida de 30 px.
