@@ -272,7 +272,7 @@ def plano_base(formato, canais, diagnostico, segmentos, dur_saida):
         "encerramento": {"ativo": True,
                          "asset": "assinatura_final_vertical_curta" if vertical else "encerramento_horizontal"},
         "transicoes": [],
-        "legendas": {"ativo": vertical, "destaques": [], "correcoes": {}},
+        "legendas": {"ativo": vertical, "posicao": "inferior", "destaques": [], "correcoes": {}},  # preferência do cliente
         "textos_tela": [],
         "mogrts": [],
         "broll": [],

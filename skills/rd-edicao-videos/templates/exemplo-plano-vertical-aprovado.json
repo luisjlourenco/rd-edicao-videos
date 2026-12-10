@@ -1,0 +1,394 @@
+{
+ "versao": 1,
+ "fonte": "entrega/<slug>/bruto.mp4",
+ "formato": "vertical",
+ "canais": [
+  "tiktok",
+  "instagram",
+  "shorts"
+ ],
+ "titulo_trabalho": "marketing-continuo-ferramentas",
+ "reenquadramento": {
+  "modo": "nenhum"
+ },
+ "segmentos": [
+  {
+   "id": 0,
+   "inicio": 1.14,
+   "fim": 4.82,
+   "velocidade": 1.05,
+   "zoom": 1.5,
+   "y_centro": 0.403
+  },
+  {
+   "id": 1,
+   "inicio": 5.82,
+   "fim": 8.54,
+   "velocidade": 1.05,
+   "zoom": 1.0
+  },
+  {
+   "id": 2,
+   "inicio": 9.4,
+   "fim": 10.18,
+   "velocidade": 1.05,
+   "zoom": 1.3,
+   "transicao_entrada": "flash",
+   "y_centro": 0.426
+  },
+  {
+   "id": 3,
+   "inicio": 10.4,
+   "fim": 13.96,
+   "velocidade": 1.05,
+   "zoom": 1.5,
+   "y_centro": 0.403
+  },
+  {
+   "id": 4,
+   "inicio": 14.12,
+   "fim": 17.86,
+   "velocidade": 1.05,
+   "zoom": 1.0,
+   "transicao_entrada": "brilho_azul"
+  },
+  {
+   "id": 5,
+   "inicio": 83.7,
+   "fim": 86.64,
+   "velocidade": 1.05,
+   "zoom": 1.5,
+   "transicao_entrada": "zoom_shake",
+   "y_centro": 0.403
+  },
+  {
+   "id": 6,
+   "inicio": 86.92,
+   "fim": 89.86,
+   "velocidade": 1.05,
+   "zoom": 1.0
+  },
+  {
+   "id": 7,
+   "inicio": 89.86,
+   "fim": 92.36,
+   "velocidade": 1.05,
+   "zoom": 1.15
+  },
+  {
+   "id": 8,
+   "inicio": 92.66,
+   "fim": 95.62,
+   "velocidade": 1.05,
+   "zoom": 1.0
+  },
+  {
+   "id": 9,
+   "inicio": 95.62,
+   "fim": 98.14,
+   "velocidade": 1.05,
+   "zoom": 1.15
+  },
+  {
+   "id": 10,
+   "inicio": 98.14,
+   "fim": 102.1,
+   "velocidade": 1.05,
+   "zoom": 1.0
+  },
+  {
+   "id": 11,
+   "inicio": 102.66,
+   "fim": 105.82,
+   "velocidade": 1.05,
+   "zoom": 1.15,
+   "transicao_entrada": "deslize_azul"
+  },
+  {
+   "id": 12,
+   "inicio": 105.82,
+   "fim": 109.6,
+   "velocidade": 1.05,
+   "zoom": 1.5,
+   "y_centro": 0.403
+  },
+  {
+   "id": 13,
+   "inicio": 129.5,
+   "fim": 131.46,
+   "velocidade": 1.05,
+   "zoom": 1.0,
+   "transicao_entrada": "zoom_shake"
+  },
+  {
+   "id": 14,
+   "inicio": 131.66,
+   "fim": 133.92,
+   "velocidade": 1.05,
+   "zoom": 1.15
+  }
+ ],
+ "abertura": {
+  "ativo": false
+ },
+ "encerramento": {
+  "ativo": true,
+  "asset": "assinatura_final_vertical_curta"
+ },
+ "transicoes": [],
+ "legendas": {
+  "ativo": true,
+  "destaques": [
+   "ferramenta",
+   "ferramentas",
+   "vendas",
+   "marketing",
+   "atendimento",
+   "Contínuo",
+   "única",
+   "real",
+   "cliente",
+   "bio"
+  ],
+  "correcoes": {
+   "Continuo": "Contínuo",
+   "aproximação": "próxima ação",
+   "Bill": "bio"
+  },
+  "posicao": "inferior"
+ },
+ "textos_tela": [],
+ "mogrts": [],
+ "broll": [],
+ "trilha": {
+  "ativo": false,
+  "asset": "din_helium_2_38",
+  "volume_db": -41.6,
+  "ducking": true
+ },
+ "sfx": [],
+ "audio": {
+  "reduzir_ruido": true,
+  "lufs": -14.0
+ },
+ "cor": {
+  "ajuste": "natural"
+ },
+ "texto_cinetico": [
+  {
+   "id": "gancho",
+   "inicio": 2.38,
+   "fim": 4.82,
+   "pecas": [
+    {
+     "p": "o tanto de",
+     "papel": "base",
+     "u": 20,
+     "de": "esq"
+    },
+    {
+     "p": "ferramenta",
+     "papel": "serif",
+     "u": 36,
+     "de": "dir"
+    },
+    {
+     "p": "que existe nas",
+     "papel": "base",
+     "u": 18,
+     "de": "esq"
+    },
+    {
+     "p": "EMPRESAS?",
+     "papel": "forte",
+     "u": 27,
+     "de": "dir"
+    }
+   ]
+  },
+  {
+   "id": "spoiler",
+   "inicio": 9.4,
+   "fim": 10.18,
+   "pecas": [
+    {
+     "p": "Então,",
+     "papel": "base",
+     "u": 21,
+     "de": "esq"
+    },
+    {
+     "p": "SPOILER",
+     "papel": "forte",
+     "u": 34,
+     "cor": "ciano",
+     "de": "baixo"
+    }
+   ]
+  },
+  {
+   "id": "problema",
+   "inicio": 10.4,
+   "fim": 13.96,
+   "pecas": [
+    {
+     "p": "o problema",
+     "papel": "base",
+     "u": 21,
+     "de": "esq"
+    },
+    {
+     "p": "não está",
+     "papel": "serif",
+     "u": 38,
+     "de": "dir"
+    },
+    {
+     "p": "nas",
+     "papel": "base",
+     "u": 19,
+     "de": "esq"
+    },
+    {
+     "p": "FERRAMENTAS",
+     "papel": "forte",
+     "u": 26,
+     "de": "dir"
+    }
+   ]
+  },
+  {
+   "id": "times",
+   "inicio": 14.12,
+   "fim": 17.86,
+   "ancora_y": 925,
+   "pecas": [
+    {
+     "p": "mas nos times de",
+     "papel": "base",
+     "u": 18,
+     "de": "esq"
+    },
+    {
+     "p": "marketing,",
+     "papel": "serif",
+     "u": 29,
+     "de": "dir"
+    },
+    {
+     "p": "vendas",
+     "papel": "serif",
+     "u": 29,
+     "de": "esq"
+    },
+    {
+     "p": "e atendimento",
+     "papel": "serif",
+     "u": 29,
+     "de": "dir"
+    },
+    {
+     "p": "QUE NÃO",
+     "papel": "forte",
+     "u": 22,
+     "de": "baixo"
+    },
+    {
+     "p": "SE FALAM",
+     "papel": "forte",
+     "u": 22,
+     "de": "baixo"
+    }
+   ]
+  },
+  {
+   "id": "produto",
+   "inicio": 83.7,
+   "fim": 86.64,
+   "pecas": [
+    {
+     "p": "O",
+     "papel": "base",
+     "u": 22,
+     "de": "esq"
+    },
+    {
+     "p": "Marketing",
+     "papel": "serif",
+     "u": 38,
+     "junto": true,
+     "de": "dir"
+    },
+    {
+     "p": "CONTÍNUO",
+     "papel": "forte",
+     "u": 32,
+     "fala": "Continuo",
+     "de": "baixo"
+    },
+    {
+     "p": "vem para",
+     "papel": "base",
+     "u": 19,
+     "de": "esq"
+    },
+    {
+     "p": "resolver isso",
+     "papel": "base",
+     "u": 19,
+     "de": "dir"
+    }
+   ]
+  },
+  {
+   "id": "historia",
+   "inicio": 105.82,
+   "fim": 109.6,
+   "pecas": [
+    {
+     "p": "a mesma",
+     "papel": "base",
+     "u": 21,
+     "de": "esq"
+    },
+    {
+     "p": "história",
+     "papel": "serif",
+     "u": 40,
+     "de": "dir"
+    },
+    {
+     "p": "daquele mesmo",
+     "papel": "base",
+     "u": 19,
+     "de": "esq"
+    },
+    {
+     "p": "CLIENTE",
+     "papel": "forte",
+     "u": 30,
+     "cor": "ciano",
+     "de": "baixo"
+    }
+   ]
+  }
+ ],
+ "tela_dividida": [
+  {
+   "inicio": 14.12,
+   "fim": 17.86,
+   "bg": "bg_rd_10_animado",
+   "y_corte": 80,
+   "motivo": "Lista dos 3 times (Tela dividida [RD], Seção 03)"
+  }
+ ],
+ "sfx_automatico": {
+  "cinetico": true,
+  "asset_cinetico": "sfx_clique_teclado",
+  "volume_cinetico_db": -38.1,
+  "transicoes": false,
+  "asset_transicao": "sfx_brilho_entrada",
+  "volume_transicao_db": -24
+ },
+ "_nota": "Plano aprovado do vídeo \"O Marketing Contínuo\" (10/12/2026, prévia v8). Use como referência de lockups, punch-in, transições, tela dividida e som. Tempos no bruto desse vídeo: não reaproveite os tempos."
+}
