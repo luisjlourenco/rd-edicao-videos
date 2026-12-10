@@ -54,8 +54,14 @@ Exemplo completo de plano aprovado: `templates/exemplo-plano-vertical-aprovado.j
 
 ## 4b. Refinamentos do time de design e branding (11/12/2026)
 - **Vídeo parado ou dinâmico?** Avalie sempre (`dinamismo.perfil` no diagnóstico + folha de contato).
-  Vídeo parado (só a pessoa sentada, fundo estático) pede **gancho visual nos primeiros segundos**: zoom
-  rápido na primeira frase (`movimento: zoom_rapido`) ou outro movimento/tela que chame a atenção.
+  Vídeo parado (só a pessoa sentada, fundo estático) pede **gancho visual nos primeiros segundos**:
+  **zoom lento e contínuo** na primeira frase (`movimento: push_in`, 1.0 → 1.2) e movimentos sutis
+  (`push_in`/`push_out` 1.06–1.08) nos trechos de plano aberto. O zoom rápido de 0,3 s foi achado brusco.
+- **Tela dividida:** a copy fica **centralizada no quadrante azul-marinho** (entre o topo da área segura e a
+  metade da tela), nunca encostada na borda de baixo do quadrante. O motor faz isso sozinho.
+- **Cor:** o bruto do iPhone vem em HDR (HLG/BT.2020). Todo trecho precisa sair com a mesma marcação de cor
+  do bruto; sem ela a imagem fica opaca e amarelada (aconteceu na v9). O motor copia a marcação em todos os
+  trechos; confira com `ffprobe` (`color_transfer=arib-std-b67`) se a cor parecer lavada.
 - **Menos coisa na tela:** copy destacada com **no máximo 3 linhas**, em qualquer lugar (inclusive na tela
   dividida, onde o texto não pode ir se acumulando). Exceção só para fonte grande intencional cobrindo a tela.
   Fala longa = blocos curtos que se substituem.

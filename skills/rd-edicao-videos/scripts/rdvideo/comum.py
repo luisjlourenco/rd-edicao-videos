@@ -44,7 +44,9 @@ def info_midia(path):
         num, den = (v.get("avg_frame_rate") or v.get("r_frame_rate") or "30/1").split("/")
         fps = float(num) / float(den) if float(den) else 30.0
         out.update({"largura": w, "altura": h, "rotacao": rot, "fps": round(fps, 3),
-                    "codec_video": v.get("codec_name"), "pix_fmt": v.get("pix_fmt")})
+                    "codec_video": v.get("codec_name"), "pix_fmt": v.get("pix_fmt"),
+                    "cor": {k: v.get(k) for k in ("color_primaries", "color_transfer", "color_space", "color_range")
+                            if v.get(k) and v.get(k) != "unknown"}})
         out["orientacao"] = "vertical" if h > w else ("quadrado" if h == w else "horizontal")
     return out
 

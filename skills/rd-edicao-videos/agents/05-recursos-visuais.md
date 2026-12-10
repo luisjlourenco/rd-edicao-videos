@@ -37,16 +37,17 @@ Percorra a transcrição e, para cada momento, pergunte:
 
 ## 3. Vertical: textos, zoom e B-roll
 
-### 3a. Gancho visual (vídeo PARADO: obrigatório)
+### 3a. Gancho visual e movimento (vídeo PARADO: obrigatório)
 Vídeo parado (`diagnostico.json → dinamismo.perfil = "parado"`: apresentador sentado, câmera fixa, fundo
-estático) precisa de **movimento ou tela que chame a atenção nos primeiros segundos**, junto com a 1ª frase:
-- **Zoom rápido** (preferido): no 1º segmento, `"zoom": 1.0` + `"movimento": {"tipo": "zoom_rapido", "zoom": 1.3, "dur": 0.3}`.
-  A câmera "soca" no rosto em 0,3 s e segura.
-- **Aproximação lenta**: `"movimento": {"tipo": "push_in", "zoom": 1.15}` ao longo do trecho (tensão crescente).
-  `push_out` abre o quadro (revelação).
-- Alternativas: transição `flash`/`zoom_shake` no 2º segmento, ou uma inserção (card/B-roll) até 3 s.
+estático) precisa de **movimento na imagem, sobretudo no início**. Preferência do cliente (11/12/2026):
+**zoom lento e contínuo**, não um "soco" rápido.
+- **1º segmento (gancho):** `"zoom": 1.0` + `"movimento": {"tipo": "push_in", "zoom": 1.2}`: a câmera aproxima
+  devagar ao longo de toda a primeira frase.
+- **Trechos de plano aberto** (zoom 1.0, sem lockup): movimento sutil para a imagem não ficar parada,
+  `push_in` ou `push_out` entre 1.06 e 1.08, alternando.
+- Trechos com lockup mantêm o punch-in fixo (zoom 1.5) do template 07.
+- `zoom_rapido` (aproximação em 0,3 s) existe, mas foi considerado brusco: só use se a pessoa pedir.
 - `foco_y` (padrão 0,36) é a altura do rosto no quadro: o zoom fecha nele.
-- Em vídeo dinâmico, use só se o 1º segundo não tiver movimento próprio.
 
 ### 3c. Copy enxuta: no máximo 3 linhas na tela
 - **Toda copy destacada (lockup, card de texto, texto na tela) ocupa no máximo 3 linhas.** Treine o olhar:

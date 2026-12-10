@@ -20,9 +20,8 @@
    "zoom": 1.0,
    "y_centro": 0.403,
    "movimento": {
-    "tipo": "zoom_rapido",
-    "zoom": 1.3,
-    "dur": 0.3
+    "tipo": "push_in",
+    "zoom": 1.2
    }
   },
   {
@@ -30,7 +29,11 @@
    "inicio": 5.82,
    "fim": 8.54,
    "velocidade": 1.05,
-   "zoom": 1.0
+   "zoom": 1.0,
+   "movimento": {
+    "tipo": "push_in",
+    "zoom": 1.08
+   }
   },
   {
    "id": 2,
@@ -71,7 +74,11 @@
    "inicio": 86.92,
    "fim": 89.86,
    "velocidade": 1.05,
-   "zoom": 1.0
+   "zoom": 1.0,
+   "movimento": {
+    "tipo": "push_in",
+    "zoom": 1.07
+   }
   },
   {
    "id": 7,
@@ -85,7 +92,11 @@
    "inicio": 92.66,
    "fim": 95.62,
    "velocidade": 1.05,
-   "zoom": 1.0
+   "zoom": 1.0,
+   "movimento": {
+    "tipo": "push_out",
+    "zoom": 1.07
+   }
   },
   {
    "id": 9,
@@ -99,7 +110,11 @@
    "inicio": 98.14,
    "fim": 102.1,
    "velocidade": 1.05,
-   "zoom": 1.0
+   "zoom": 1.0,
+   "movimento": {
+    "tipo": "push_in",
+    "zoom": 1.07
+   }
   },
   {
    "id": 11,
@@ -123,7 +138,11 @@
    "fim": 131.46,
    "velocidade": 1.05,
    "zoom": 1.0,
-   "transicao_entrada": "zoom_shake"
+   "transicao_entrada": "zoom_shake",
+   "movimento": {
+    "tipo": "push_in",
+    "zoom": 1.08
+   }
   },
   {
    "id": 14,
@@ -485,5 +504,5 @@
    "motivo": "\"a IA define a próxima ação\": painel Priorização inteligente"
   }
  ],
- "_nota": "Plano do vídeo \"O Marketing Contínuo\" (v9, 11/12/2026): gancho zoom_rapido, lockups de até 3 linhas que se substituem, inserções (card de texto + 2 telas de produto recortadas). Tempos no bruto desse vídeo: não reaproveite os tempos."
+ "_nota": "Plano do vídeo \"O Marketing Contínuo\" (v10, 11/12/2026): gancho push_in lento 1.0→1.2, movimentos sutis nos planos abertos, lockups de até 3 linhas (centralizados no quadrante da tela dividida), inserções (card + 2 telas recortadas). Tempos no bruto desse vídeo: não reaproveite os tempos."
 }

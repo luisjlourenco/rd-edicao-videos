@@ -13,7 +13,7 @@ Depois de `diagnosticar`, `transcrever`, `analisar` e da direção (02, 04, 05, 
 1. Garanta que o plano já tem a proposta completa:
    - **Cortes** (02): o texto final, sem repetições, takes ruins e falas fora do roteiro.
    - **Perfil do vídeo** (01, `diagnostico.json → dinamismo.perfil`): se for `parado`, o plano precisa de
-     **gancho visual nos 3 primeiros segundos** (05: `movimento` `zoom_rapido` no 1º segmento, transição
+     **gancho visual nos 3 primeiros segundos** (05: `movimento` `push_in` lento no 1º segmento, transição
      ou inserção) e de **inserções/B-roll nos trechos-chave**.
    - **Copy destacada** (05): lockups só nos trechos-chave, **no máximo 3 linhas cada**; blocos seguidos
      se substituem, nunca se acumulam.

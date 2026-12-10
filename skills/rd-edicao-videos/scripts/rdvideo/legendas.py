@@ -504,6 +504,17 @@ def _lockup(W, g):
             topo_tinta = base - L["cap"] - max(0, L["acento"])      # topo real da linha de baixo
             # base da linha de cima: ritmo tipográfico, mas a tinta nunca encosta (folga mínima 20 px)
             base = min(base - L["cap"] - ritmo, topo_tinta - 20 - cima["desce"])
+    # 3b) centro_y: centraliza a TINTA do bloco num ponto (ex.: quadrante de cima da tela dividida)
+    if g.get("centro_y") is not None:
+        L0, Ln = info_linhas[0], info_linhas[-1]
+        topo = L0["base"] - L0["cap"] - max(0, L0["acento"])
+        fundo = Ln["base"] + Ln["desce"]
+        desloc = g["centro_y"] - (topo + fundo) / 2
+        topo_min = area["y0"] + 10
+        if topo + desloc < topo_min:
+            desloc = topo_min - topo
+        for L in info_linhas:
+            L["base"] += desloc
     # 4) eventos
     seq = 0
     for L in info_linhas:

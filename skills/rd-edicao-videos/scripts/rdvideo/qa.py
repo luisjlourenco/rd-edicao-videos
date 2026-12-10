@@ -171,7 +171,7 @@ def verificar(plano, render, saida_dir):
             i.get("inicio", 99) <= t0 for i in plano.get("insercoes", []))
         if not gancho:
             add("atencao", marca.SECOES["v_gancho"], "Vídeo parado sem gancho visual nos 3 primeiros segundos: use "
-                "\"movimento\": {\"tipo\": \"zoom_rapido\"} no 1º segmento, uma transição ou uma inserção.")
+                "\"movimento\": {\"tipo\": \"push_in\", \"zoom\": 1.2} no 1º segmento, uma transição ou uma inserção.")
         if not plano.get("insercoes") and not plano.get("broll"):
             add("atencao", marca.SECOES["v_recursos"], "Vídeo parado com apresentador único e nenhuma inserção/B-roll: "
                 "sugira elementos na tela nos trechos-chave.")

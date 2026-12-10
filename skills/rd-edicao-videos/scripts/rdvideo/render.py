@@ -51,9 +51,26 @@ class Linha:
         return enc[0]["saida_ini"] if enc else self.t
 
 
-def _enc_video(previa):
-    return ["-c:v", "libx264", "-preset", "veryfast" if previa else "medium",
-            "-crf", "23" if previa else "18", "-pix_fmt", "yuv420p", "-r", str(marca.FPS_SAIDA)]
+# Marcação de cor do bruto (ex.: iPhone grava HDR HLG/BT.2020). Todo trecho do vídeo é gravado com a MESMA
+# marcação do bruto: se um trecho sair sem ela (zoompan, overlays), o concat herda a falta e o player
+# mostra a imagem lavada/amarelada (problema visto na prévia v9).
+_COR = []
+
+
+def _flags_cor(cor):
+    m = {"color_primaries": "-color_primaries", "color_transfer": "-color_trc",
+         "color_space": "-colorspace", "color_range": "-color_range"}
+    out = []
+    for k, flag in m.items():
+        if cor.get(k):
+            out += [flag, cor[k]]
+    return out
+
+
+def _enc_video(previa, cor=True):
+    return (["-c:v", "libx264", "-preset", "veryfast" if previa else "medium",
+             "-crf", "23" if previa else "18", "-pix_fmt", "yuv420p", "-r", str(marca.FPS_SAIDA)]
+            + (_COR if cor else []))
 
 
 ENC_AUDIO_PCM = ["-c:a", "pcm_s16le", "-ar", "48000", "-ac", "2"]
@@ -288,7 +305,14 @@ def _cineticos_saida(plano, transc, linha, pendencias):
                 k_global += 1
             linhas.append(nova)
         if g.get("pecas"):
-            extra = {k: g[k] for k in ("ancora_y", "respiro", "x") if k in g}
+            extra = {k: g[k] for k in ("ancora_y", "centro_y", "respiro", "x") if k in g}
+            # na tela dividida o bloco fica CENTRALIZADO no quadrante azul-marinho de cima (entre o topo
+            # da área segura e a metade da tela), não encostado na borda de baixo do quadrante
+            meio = (g["inicio"] + g["fim"]) / 2
+            if "centro_y" not in extra and any(td["inicio"] - 0.05 <= meio <= td["fim"] + 0.05
+                                               for td in plano.get("tela_dividida") or []):
+                extra.pop("ancora_y", None)
+                extra["centro_y"] = (marca.AREA_SEGURA["y0"] + marca.FORMATOS["vertical"]["h"] // 2) / 2
             grupos.append({"inicio": ini, "fim": fim, "pecas": linhas[0], "linhas": linhas, "id": g.get("id"),
                            **extra})
         else:
@@ -334,6 +358,7 @@ def renderizar(plano, transc, saida_dir, previa=False, slug=None, limite_s=None)
     W, H = marca.FORMATOS[fmt]["w"], marca.FORMATOS[fmt]["h"]
     src = plano["fonte"]
     info = info_midia(src)
+    _COR[:] = _flags_cor(info.get("cor") or {})
     reenq = plano.get("reenquadramento") or {"modo": "nenhum"}
     pendencias, linha, clipes = [], Linha(), []
     slug = slug or re.sub(r"[^a-z0-9]+", "-", (plano.get("titulo_trabalho") or Path(src).stem).lower()).strip("-")
