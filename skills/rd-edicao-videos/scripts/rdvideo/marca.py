@@ -41,6 +41,11 @@ LEGENDA = {
     "cor_destaque": "#00DBFF",
 }
 
+# Posição da legenda (linha de base, 1080x1920). "padrao" = guia (logo abaixo do centro, dentro
+# da área segura). "inferior" = pedido do cliente: abaixo da área segura (y1=1211), sobre as
+# pernas; fica acima da descrição do TikTok/Reels na maioria dos aparelhos, mas o QA sinaliza.
+LEGENDA_POSICOES = {"padrao": 1200, "inferior": 1480}
+
 # Seção 03 · Área segura (1080x1920)
 AREA_SEGURA = {"x0": 121, "x1": 840, "y0": 253, "y1": 1211,
                "faixa_topo_y1": 360, "faixa_topo_x1": 958}

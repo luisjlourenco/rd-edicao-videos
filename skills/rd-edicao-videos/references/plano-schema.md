@@ -18,9 +18,23 @@ O motor (`render.py`) mapeia para o tempo de saída depois dos cortes, das veloc
 
   "abertura": {"ativo": true, "asset": "intro_16x9", "modo": "apos_gancho", "apos_segmento": 0}, // modo: apos_gancho|pre_roll|overlay (04)
   "encerramento": {"ativo": true, "asset": "assinatura_final_vertical_curta"},                    // (04)
-  "transicoes": [{"apos_segmento": 3, "asset": "transicao_rapida_clique"}],                      // (04)
+  "transicoes": [{"apos_segmento": 3, "asset": "transicao_rapida_clique"}],                      // (04) clipe inserido
+  // nos segmentos: "transicao_entrada": "flash" | "brilho_azul" | "zoom_shake" | "deslize_azul"
+  // = templates CapCut 01/03/04/05 reproduzidos no 1º instante do trecho (não muda a duração) (04/06)
 
-  "legendas": {"ativo": true, "destaques": ["MCP", "agentes"], "correcoes": {"rd vendas": "RD Vendas"}}, // (03)
+  "legendas": {"ativo": true, "destaques": ["MCP", "agentes"], "correcoes": {"rd vendas": "RD Vendas"},
+               "posicao": "padrao"},     // (03) "padrao" (y=1200, guia) | "inferior" (y=1480, a pedido; QA sinaliza) | "y": px
+  "texto_cinetico": [                     // vertical · template CapCut "07 · Animação texto modelos [RD]" (03)
+    {"id": "gancho", "inicio": 1.14, "fim": 4.82, "y": 700,      // tempos no bruto; y = topo do bloco (px)
+     "linhas": [[{"p": "Você já reparou", "papel": "base"}],
+                [{"p": "FERRAMENTA", "papel": "forte"}],
+                [{"p": "nas empresas?", "papel": "serif"}]]}
+  ],                                      // papel: base (TOTVS Bold 74) | medio | forte (ExtraBold 150) | serif (DM Serif Italic ciano 128) | numero
+                                          // cada peça entra no instante em que a palavra é falada (casada na transcrição;
+                                          // "fala" ajusta o casamento, "t" força o tempo); "cor": ciano|branco|#hex.
+                                          // A legenda some enquanto o bloco está na tela (ele já é a legenda).
+  "tela_dividida": [{"inicio": 14.12, "fim": 17.86, "bg": "bg_rd_10_animado", "y_corte": 80}], // (03) metade de cima BG oficial, de baixo o apresentador
+  "sfx_automatico": {"cinetico": true, "volume_cinetico_db": -30, "transicoes": true, "volume_transicao_db": -24}, // clique por palavra / brilho por transição (06)
   "textos_tela": [                        // vertical: queimados; horizontal: só prévia (03 estilo / 05 conteúdo)
     {"inicio": 0.0, "fim": 2.2, "texto": "Ainda atualiza|o CRM na mão?", "estilo": "gancho", "destaques": ["CRM"], "cor": "#FFFFFF"}
   ],                                      // estilo: gancho | destaque_serif | palavra_chave
@@ -29,7 +43,7 @@ O motor (`render.py`) mapeia para o tempo de saída depois dos cortes, das veloc
   "mogrts": [{"inicio": 6.1, "fim": 10.0, "template": "lower_third", "texto": "Nome · Cargo, RD Station"}], // chaves de mogrts.json (05)
   "broll":  [{"inicio": 20.0, "fim": 24.0, "descricao": "Tela animada de agente de IA", "fonte": "<link do Drive ou 'capturar: …'>"}], // (05)
 
-  "trilha": {"ativo": true, "asset": "din_helium_2_38", "volume_db": -20, "ducking": true}, // chaves de assets-runtime.json (06)
+  "trilha": {"ativo": true, "asset": "din_helium_2_38", "volume_db": -26, "ducking": true}, // chaves de assets-runtime.json (06)
   "sfx": [{"t": 0.05, "asset": "sfx_pop", "volume_db": -14, "motivo": "entrada do gancho"}], // t no bruto; "tempo":"saida" p/ tempo final (06)
   "audio": {"reduzir_ruido": true, "lufs": -14.0},                                           // (06)
   "cor": {"ajuste": "natural"}                                                               // (03)
@@ -38,7 +52,8 @@ O motor (`render.py`) mapeia para o tempo de saída depois dos cortes, das veloc
 
 ## Regras
 - `segmentos` não se sobrepõem no bruto. Para reordenar (gancho no início), mude a ordem da lista. `id` único.
-- `velocidade` ≤ 1.15 no vertical e ≤ 1.08 no horizontal. `zoom` entre 1.0 e 1.2.
+- `velocidade` ≤ 1.15 no vertical e ≤ 1.08 no horizontal. `zoom` entre 1.0 e 1.3 (o template 07 usa punch-in de 1,2 a 1,5).
 - Um `textos_tela` que cai inteiro num trecho cortado é descartado, com uma pendência no `render.json`. Um `sfx` em trecho cortado encosta no início do próximo segmento mantido. `mogrts`/`broll` em trecho cortado aparecem com minutagem "—" na decupagem: revise os tempos.
-- O que o motor **não** renderiza: `mogrts` (Premiere), `broll` e templates CapCut. Eles vão para a `decupagem.md`.
+- Templates CapCut: o motor reproduz o texto animado (07), as transições (01/03/04/05) e a tela dividida a partir das especificações extraídas dos próprios templates; os demais vão para a decupagem.
+- O que o motor **não** renderiza: `mogrts` (Premiere), `broll` e templates CapCut sem equivalente. Eles vão para a `decupagem.md`.
 - Legendas no horizontal são ignoradas (Seção 02). O `.srt` é sempre gerado.

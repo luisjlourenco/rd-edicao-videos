@@ -16,6 +16,9 @@ ARQ_TTF = {
     "TOTVS ExtraBold": "TOTVS-ExtraBold.ttf",
     "TOTVS": "TOTVS-Bold.ttf",
     "DM Serif Display": "DMSerifDisplay-Regular.ttf",
+    "TOTVS Bold": "TOTVS-Bold.ttf",
+    "TOTVS SemiBold": "TOTVS-SemiBold.ttf",
+    "DM Serif Italic": "DMSerifDisplay-Italic.ttf",
 }
 
 
@@ -43,6 +46,12 @@ class Medidor:
             self._cache[chave] = f.getlength(texto) * escala
         return self._cache[chave]
 
+    def descida(self, tamanho):
+        """Altura abaixo da linha de base (px) — para alinhar fontes diferentes na mesma linha."""
+        f = ImageFont.truetype(self.ttf, 200)
+        asc, desc = f.getmetrics()
+        return tamanho * desc / (asc + desc)
+
     def caber(self, texto, tamanho_max, largura_max, minimo=40):
         t = tamanho_max
         while t > minimo and self.largura(texto, t) > largura_max:
@@ -62,8 +71,54 @@ def _limpa_palavra(p):
     return re.sub(r"[^\w%$+#@&/-]", "", p, flags=re.U)
 
 
+def _padroes(correcoes):
+    pads = [(rf"\b{re.escape(e)}\b", c) for e, c in (correcoes or {}).items()]
+    return pads + list(marca.NOMES_PRODUTO[:8])
+
+
+def corrigir_tokens(tokens, correcoes):
+    """Aplica as correções PALAVRA A PALAVRA, preservando o tempo de cada palavra.
+
+    Uma correção que muda o número de palavras ("aproximação" -> "próxima ação")
+    só redistribui o tempo dentro das palavras envolvidas. (Antes, o texto inteiro
+    era redistribuído de forma uniforme e as legendas saíam do sincronismo.)
+    """
+    toks = [dict(t) for t in tokens]
+    for padrao, certo in _padroes(correcoes):
+        pos = 0
+        while True:
+            texto, spans, c = "", [], 0
+            for t in toks:
+                spans.append((c, c + len(t["p"])))
+                texto += t["p"] + " "
+                c += len(t["p"]) + 1
+            m = re.compile(padrao, re.I).search(texto, pos)
+            if not m:
+                break
+            idx = [k for k, (a, b) in enumerate(spans) if a < m.end() and b > m.start()]
+            if not idx:
+                break
+            k0, k1 = idx[0], idx[-1]
+            pre = toks[k0]["p"][:max(0, m.start() - spans[k0][0])]
+            suf = toks[k1]["p"][max(0, m.end() - spans[k1][0]):]
+            novas = certo.split()
+            novas[0] = pre + novas[0]
+            novas[-1] = novas[-1] + suf
+            ini, fim = toks[k0]["i"], toks[k1]["f"]
+            pesos = [max(1, len(n)) for n in novas]
+            tot, acc, subst = sum(pesos), 0, []
+            for j, (n, w) in enumerate(zip(novas, pesos)):
+                a = ini + (fim - ini) * acc / tot
+                acc += w
+                subst.append({"p": n, "i": a, "f": ini + (fim - ini) * acc / tot,
+                              "fim_frase": toks[k1].get("fim_frase", False) if j == len(novas) - 1 else False})
+            toks[k0:k1 + 1] = subst
+            pos = spans[k0][0] + len(" ".join(novas)) + 1
+    return toks
+
+
 def blocos_legenda(palavras_saida, correcoes=None, destaques=None, max_chars=12, min_dur=1.4,
-                   gap_quebra=0.5):
+                   gap_quebra=0.5, limite=None, antecipa=0.04):
     """Agrupa palavras (tempo de SAÍDA) em blocos de 1 linha com até max_chars."""
     destaques_n = {_sem_acento(d.lower()) for d in (destaques or [])}
     # aplica correções no texto corrido para preservar nomes compostos (ex.: RD Vendas)
@@ -73,17 +128,7 @@ def blocos_legenda(palavras_saida, correcoes=None, destaques=None, max_chars=12,
         if p:
             tokens.append({"p": p, "i": w["i"], "f": w["f"],
                            "fim_frase": bool(re.search(r"[.!?…]$", w["p"].strip()))})
-    texto = " ".join(t["p"] for t in tokens)
-    corrigido = aplicar_correcoes(texto, correcoes)
-    if corrigido != texto:  # realinha simples: se o nº de tokens mudou, redistribui no tempo
-        novos = corrigido.split()
-        if len(novos) != len(tokens) and tokens:
-            ini, fim = tokens[0]["i"], tokens[-1]["f"]
-            passo = (fim - ini) / len(novos)
-            tokens = [{"p": n, "i": ini + k * passo, "f": ini + (k + 1) * passo} for k, n in enumerate(novos)]
-        else:
-            for t, n in zip(tokens, novos):
-                t["p"] = n
+    tokens = corrigir_tokens(tokens, correcoes)
     blocos, atual = [], []
     for t in tokens:
         cand = " ".join(x["p"] for x in atual + [t])
@@ -97,12 +142,16 @@ def blocos_legenda(palavras_saida, correcoes=None, destaques=None, max_chars=12,
         blocos.append(atual)
     out = []
     for k, b in enumerate(blocos):
-        ini = b[0]["i"]
+        ini = max(0.0, b[0]["i"] - antecipa)   # entra junto do início da fala (fade de 130 ms)
         fim_fala = b[-1]["f"]
         prox = blocos[k + 1][0]["i"] if k + 1 < len(blocos) else None
         fim = max(fim_fala, ini + min_dur)        # segura a legenda até 1,4 s quando há espaço
         if prox is not None:
-            fim = min(fim, prox - 0.01)            # nunca sobrepõe a próxima
+            fim = min(fim, prox - antecipa - 0.01)  # nunca sobrepõe a próxima
+        if limite is not None:
+            if ini >= limite:
+                break
+            fim = min(fim, limite)                 # nunca invade a assinatura final
         palavras = []
         for t in b:
             n = _sem_acento(t["p"].lower())
@@ -147,7 +196,7 @@ def _texto_colorido(palavras):
     return " ".join(partes)
 
 
-def gerar_ass(W, H, blocos, textos, destino, formato="vertical"):
+def gerar_ass(W, H, blocos, textos, destino, formato="vertical", cineticos=None, y_legenda=None):
     """Monta o .ass com legendas (vertical) e textos na tela. Retorna métricas para o QA."""
     leg = marca.LEGENDA
     area = marca.AREA_SEGURA
@@ -158,7 +207,7 @@ def gerar_ass(W, H, blocos, textos, destino, formato="vertical"):
     larg_max = 2 * min(x - area["x0"], area["x1"] - x)        # 600 px em 1080x1920
     for b in blocos:
         tam = med_leg.caber(b["texto"], 78, larg_max)
-        y = leg["y_base"]
+        y = y_legenda or leg["y_base"]
         desce = leg["entrada_desce_px"]
         ent = int(leg["entrada_s"] * 1000)
         anim = f"\\move({x},{y - desce},{x},{y},0,{ent})\\fad({ent},0)\\fs{tam}"
@@ -220,9 +269,99 @@ def gerar_ass(W, H, blocos, textos, destino, formato="vertical"):
         metricas["textos"].append({"inicio": t["inicio"], "fim": t["fim"], "texto": t["texto"],
                                    "estilo": t["estilo"], "fonte_px": tam, "caixa": caixa,
                                    "cor": t.get("cor", marca.CORES["branco"])})
+    for g in cineticos or []:
+        novas, met = _cinetico(W, g)
+        linhas.extend(novas)
+        metricas["textos"].extend(met)
     with open(destino, "w", encoding="utf-8") as fh:
         fh.writelines(linhas)
     return metricas
+
+
+# ------------------------------------------------------------- texto cinético
+# Reproduz o "07 · Animação de texto modelos [RD]" (CapCut, Seção 03 · Recursos visuais):
+# cada palavra entra no instante em que é falada, deslizando ~70 px com fade de 0,2 s,
+# brilho "néon bloom" e hierarquia TOTVS Bold (conectivos) / TOTVS ExtraBold (palavra-
+# chave, grande) / DM Serif Display Italic ciano (ênfase). O grupo inteiro sai junto.
+PAPEIS = {
+    #  papel        fonte ASS (tag)                    medidor            px   cor
+    "base":    ("\\fnTOTVS\\b1\\i0",              "TOTVS Bold",      74,  "branco"),
+    "medio":   ("\\fnTOTVS SemiBold\\b0\\i0",     "TOTVS SemiBold",  96,  "branco"),
+    "forte":   ("\\fnTOTVS ExtraBold\\b0\\i0",    "TOTVS ExtraBold", 150, "branco"),
+    "serif":   ("\\fnDM Serif Display\\b0\\i1",   "DM Serif Italic", 128, "ciano"),
+    "numero":  ("\\fnTOTVS\\b1\\i0",              "TOTVS Bold",      300, "branco"),
+}
+
+
+def _cinetico(W, g, desliza=70, ent_ms=200, sai_ms=150):
+    """g = {"inicio","fim","y","cor_base"?, "linhas":[[{"p","papel","i","cor"?}, ...], ...]}"""
+    meds = {}
+
+    def med(f):
+        if f not in meds:
+            meds[f] = Medidor(f)
+        return meds[f]
+    out, met = [], []
+    y = g.get("y", 820)
+    area = marca.AREA_SEGURA                      # respeita a área segura (botões à direita)
+    largura_max = area["x1"] - area["x0"] - 10
+    centro = (area["x0"] + area["x1"]) / 2
+    for linha in g["linhas"]:
+        # tamanhos: reduz a linha inteira se passar da largura útil
+        esc = 1.0
+        while True:
+            larg = []
+            for pc in linha:
+                tag, fam, px, _ = PAPEIS[pc.get("papel", "base")]
+                tam = int(pc.get("px", px) * esc)
+                larg.append((tam, med(fam).largura(pc["p"], tam)))
+            espaco = 0.28 * max(t for t, _ in larg)
+            total = sum(l for _, l in larg) + espaco * (len(linha) - 1)
+            if total <= largura_max or esc < 0.35:
+                break
+            esc *= 0.94
+        altura = max(t for t, _ in larg)
+        yb = int(y + altura)                 # \\an2: base da caixa da linha; libass alinha as bases
+        cores = []
+        for pc in linha:
+            _, _, _, cor_padrao = PAPEIS[pc.get("papel", "base")]
+            cores.append(marca.CORES.get(pc.get("cor", cor_padrao), pc.get("cor", cor_padrao)))
+
+        def linha_ass(k_vis, cor_vis=None, extra=""):
+            """A linha inteira, com só a peça k_vis visível (as outras transparentes): cada palavra
+            anima sozinha, mas todas ficam na mesma linha de base e no espaçamento real."""
+            partes = []
+            for j, (pc, (tam, _)) in enumerate(zip(linha, larg)):
+                tag = PAPEIS[pc.get("papel", "base")][0]
+                vis = "\\alpha&H00&" if j == k_vis else "\\alpha&HFF&"
+                if j == k_vis and extra:
+                    vis = extra
+                cor = cor_vis or _c(cores[j])
+                partes.append(f"{{{tag}\\fs{tam}\\c{cor}{vis}}}{pc['p']}")
+            return " ".join(partes)
+        x_txt = int(centro)
+        for k, (pc, (tam, l)) in enumerate(zip(linha, larg)):
+            ini = max(g["inicio"], min(pc["i"], g["fim"] - 0.3))
+            dx = -desliza if k % 2 == 0 else desliza
+            forte = pc.get("papel") in ("forte", "numero")
+            if forte:
+                mov = (f"\\move({x_txt + dx // 3},{yb},{x_txt},{yb},0,{ent_ms})"
+                       f"\\fscx92\\fscy92\\t(0,{ent_ms},0.6,\\fscx100\\fscy100)")
+            else:
+                mov = f"\\move({x_txt + dx},{yb},{x_txt},{yb},0,{ent_ms})"
+            cab = f"{{\\an2\\q2\\bord0\\shad0{mov}\\fad({ent_ms},{sai_ms})"
+            t0, t1 = _t(ini), _t(g["fim"])
+            out.append(f"Dialogue: 4,{t0},{t1},Legenda,,0,0,0,,{cab}\\blur10}}"
+                       f"{linha_ass(k, '&H000000&', '\\alpha&H60&')}\n")       # sombra
+            out.append(f"Dialogue: 5,{t0},{t1},Legenda,,0,0,0,,{cab}\\blur14}}"
+                       f"{linha_ass(k, None, '\\alpha&HA0&')}\n")             # bloom néon
+            out.append(f"Dialogue: 6,{t0},{t1},Legenda,,0,0,0,,{cab}}}{linha_ass(k)}\n")
+            x0 = centro - total / 2 + sum(w for _, w in larg[:k]) + espaco * k
+            met.append({"inicio": round(ini, 3), "fim": round(g["fim"], 3), "texto": pc["p"],
+                        "estilo": "cinetico_" + pc.get("papel", "base"), "fonte_px": tam,
+                        "caixa": [x0, yb - tam, x0 + l, yb], "cor": cores[k]})
+        y += altura * 1.12
+    return out, met
 
 
 def gerar_srt(frases_saida, destino, correcoes=None, max_chars=42):

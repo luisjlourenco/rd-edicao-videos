@@ -90,13 +90,48 @@ def _atempo(v):
     return ",".join(filtros)
 
 
+def _efeito_entrada(efeito, W, H):
+    """Transições dos templates CapCut oficiais (Seção 03/06), reproduzidas no 1º instante do
+    trecho que entra. Não alteram a duração: a linha do tempo e a legenda seguem exatas."""
+    fps = marca.FPS_SAIDA
+    if efeito == "flash":                    # 04-Transicao-flash-1-RD
+        return ("fade=t=in:st=0:d=0.35:color=white,"
+                "colorbalance=rs=0.10:bs=0.22:rm=0.05:bm=0.15:enable='lt(t,0.30)',"
+                "boxblur=8:enable='lt(t,0.10)'")
+    if efeito == "zoom_shake":               # 05-Transicao-zoom-shake-RD
+        n = 9
+        return (f"zoompan=z='if(lt(in,{n}),1+0.35*(1-in/{n}),1)':"
+                f"x='iw/2-iw/zoom/2+16*sin(in*3.2)*max(0,1-in/{n})':y='ih/2-ih/zoom/2':"
+                f"d=1:s={W}x{H}:fps={fps},boxblur=12:enable='lt(t,0.12)',"
+                "eq=brightness=0.06:enable='lt(t,0.15)'")
+    if efeito in ("brilho_azul", "deslize_azul"):  # 01-Transicao-brilho-azul / 03-deslize-azul
+        partes = ["fade=t=in:st=0:d=0.30"] if efeito == "brilho_azul" else []
+        for k in range(9):
+            y = int(H * (0.78 - 0.09 * k)) if efeito == "brilho_azul" else None
+            en = f"enable='between(t,{k / fps - 0.015:.4f},{k / fps + 0.015:.4f})'"
+            if efeito == "brilho_azul":
+                partes += [f"drawbox=x=0:y={y - 50}:w=iw:h=140:color=0x00DBFF@0.28:t=fill:{en}",
+                           f"drawbox=x=0:y={y - 10}:w=iw:h=60:color=0x00DBFF@0.6:t=fill:{en}",
+                           f"drawbox=x=0:y={y + 10}:w=iw:h=20:color=0xE6FBFF@0.95:t=fill:{en}"]
+            else:   # faixa de luz entrando pela lateral
+                x = int(W * (1.0 - 0.14 * k))
+                partes += [f"drawbox=x={x - 90}:y=0:w=220:h=ih:color=0x00DBFF@0.30:t=fill:{en}",
+                           f"drawbox=x={x - 30}:y=0:w=60:h=ih:color=0xBFF6FF@0.7:t=fill:{en}"]
+        return ",".join(partes)
+    return None
+
+
 def _clipe_segmento(src, info, seg, W, H, reenq, destino, previa):
     dur = seg["fim"] - seg["inicio"]
     vel = seg.get("velocidade", 1.0) or 1.0
-    vf = _filtro_recorte(info, W, H, reenq, seg.get("zoom", 1.0) or 1.0)
+    vf = "setpts=PTS-STARTPTS," + _filtro_recorte(info, W, H, reenq, seg.get("zoom", 1.0) or 1.0)
     if vel != 1.0:
         vf += f",setpts=PTS/{vel}"
-    vf += f",fps={marca.FPS_SAIDA},format=yuv420p"
+    vf += f",fps={marca.FPS_SAIDA}"
+    ef = _efeito_entrada(seg.get("transicao_entrada"), W, H)
+    if ef:
+        vf += "," + ef
+    vf += ",format=yuv420p"
     saida_dur = dur / vel
     af = "aresample=48000,aformat=channel_layouts=stereo"
     if vel != 1.0:
@@ -160,6 +195,80 @@ def _frases_saida(palavras, gap=0.6):
     return [{"inicio": f[0]["i"], "fim": f[-1]["f"], "texto": " ".join(w["p"] for w in f)} for f in frases]
 
 
+def _norm(p):
+    import unicodedata
+    p = "".join(c for c in unicodedata.normalize("NFKD", p.lower()) if not unicodedata.combining(c))
+    return re.sub(r"[^a-z0-9%]", "", p)
+
+
+def _cineticos_saida(plano, transc, linha, pendencias):
+    """Converte plano["texto_cinetico"] (tempos do bruto) em grupos com o instante de SAÍDA de
+    cada peça, casando cada peça com a palavra falada na transcrição (sincronia por palavra)."""
+    grupos = []
+    todas = [w for s in transc["segmentos"] for w in s["palavras"]]
+    for g in plano.get("texto_cinetico", []):
+        ini = linha.para_saida(g["inicio"], "proximo")
+        fim = linha.para_saida(g["fim"], "anterior")
+        if ini is None or fim is None or fim <= ini:
+            pendencias.append(f"Texto cinético '{g.get('id', '')}' cai em trecho cortado: revisar tempos.")
+            continue
+        janela = [w for w in todas if g["inicio"] - 0.4 <= w["i"] <= g["fim"] + 0.2]
+        cursor, linhas = 0, []
+        pecas = g["linhas"] if isinstance(g["linhas"][0], list) else [g["linhas"]]
+        n_total = sum(len(l) for l in pecas)
+        k_global = 0
+        for l in pecas:
+            nova = []
+            for pc in l:
+                pc = {"papel": "base", **pc} if isinstance(pc, dict) else {"p": pc, "papel": "base"}
+                alvo = _norm((pc.get("fala") or pc["p"]).split()[0])
+                t = None
+                for j in range(cursor, len(janela)):
+                    if _norm(janela[j]["p"]).startswith(alvo[:5]) and alvo:
+                        t, cursor = janela[j]["i"], j + 1
+                        break
+                if pc.get("t") is not None:
+                    t = pc["t"]
+                if t is None:
+                    t = g["inicio"] + (g["fim"] - g["inicio"]) * k_global / max(1, n_total)
+                ts = linha.para_saida(t, "proximo")
+                nova.append({**pc, "i": ts if ts is not None else ini})
+                k_global += 1
+            linhas.append(nova)
+        grupos.append({"inicio": ini, "fim": fim, "y": g.get("y", 820), "linhas": linhas, "id": g.get("id")})
+    return grupos
+
+
+def _tela_dividida(plano, linha, W, H, vfc, entradas, pendencias):
+    """Template CapCut "Tela dividida [RD]": metade de cima com BG oficial animado (onde entra o
+    texto cinético), metade de baixo com o apresentador recortado no rosto."""
+    itens = plano.get("tela_dividida") or []
+    if not itens:
+        return vfc, entradas
+    cadeia = vfc.replace("[v0]", "[vtd0]")
+    atual = "[vtd0]"
+    for k, td in enumerate(itens):
+        ini = linha.para_saida(td["inicio"], "proximo")
+        fim = linha.para_saida(td["fim"], "anterior")
+        p = caminho_asset(td.get("bg", "bg_rd_10_animado"))
+        if not p or ini is None or fim is None or fim <= ini:
+            pendencias.append(f"Tela dividida {k} não aplicada (BG ausente ou tempo cortado).")
+            continue
+        entradas += ["-stream_loop", "-1", "-i", str(p)]
+        idx = sum(1 for x in entradas if x == "-i") - 1
+        y_corte = int(td.get("y_corte", 60))        # onde começa o recorte do apresentador
+        h2 = H // 2
+        cadeia += (f";[{idx}:v]scale={W}:{H},setsar=1,fps={marca.FPS_SAIDA},"
+                   f"trim=0:{fim - ini + 0.5:.3f},setpts=PTS-STARTPTS+{ini:.3f}/TB[bg{k}]"
+                   f";{atual}split=2[base{k}][src{k}]"
+                   f";[src{k}]crop={W}:{h2}:0:{y_corte}[low{k}]"
+                   f";[bg{k}][low{k}]overlay=0:{h2}:eof_action=pass[comp{k}]"
+                   f";[base{k}][comp{k}]overlay=0:0:enable='between(t,{ini:.3f},{fim:.3f})'[vtd{k + 1}]")
+        atual = f"[vtd{k + 1}]"
+    cadeia += f";{atual}null[v0]"
+    return cadeia, entradas
+
+
 def renderizar(plano, transc, saida_dir, previa=False, slug=None, limite_s=None):
     saida = Path(saida_dir)
     work = saida / "_work"
@@ -200,7 +309,8 @@ def renderizar(plano, transc, saida_dir, previa=False, slug=None, limite_s=None)
         d = _clipe_segmento(src, info, seg, W, H, reenq, str(destino), previa)
         clipes.append(destino)
         linha.add(tipo="seg", id=seg.get("id", k), src_ini=seg["inicio"], src_fim=seg["fim"],
-                  vel=seg.get("velocidade", 1.0) or 1.0, zoom=seg.get("zoom", 1.0), dur=d)
+                  vel=seg.get("velocidade", 1.0) or 1.0, zoom=seg.get("zoom", 1.0), dur=d,
+                  transicao_entrada=seg.get("transicao_entrada"))
         if seg.get("id", k) in trans:
             t = trans[seg.get("id", k)]
             p = caminho_asset(t["asset"])
@@ -235,9 +345,14 @@ def renderizar(plano, transc, saida_dir, previa=False, slug=None, limite_s=None)
     palavras = _palavras_saida(transc, linha)
     leg = plano.get("legendas") or {}
     blocos = []
+    cineticos = _cineticos_saida(plano, transc, linha, pendencias)
     if leg.get("ativo") and fmt == "vertical":
         blocos = blocos_legenda(palavras, leg.get("correcoes"), leg.get("destaques"),
-                                marca.LEGENDA["max_caracteres"], marca.LEGENDA["min_duracao_s"])
+                                marca.LEGENDA["max_caracteres"], marca.LEGENDA["min_duracao_s"],
+                                limite=linha.inicio_encerramento())
+        if leg.get("ocultar_no_cinetico", True):   # o texto cinético já É a legenda naquele trecho
+            blocos = [b for b in blocos if not any(b["inicio"] < g["fim"] and b["fim"] > g["inicio"] - 0.05
+                                                   for g in cineticos)]
     elif leg.get("ativo") and fmt == "horizontal":
         pendencias.append("Legenda queimada ignorada no horizontal: o guia usa legenda automática do "
                           "YouTube (Seção 02 · Legendas).")
@@ -251,12 +366,16 @@ def renderizar(plano, transc, saida_dir, previa=False, slug=None, limite_s=None)
         textos.append({**t, "inicio": ini, "fim": fim})
     metricas = {"legendas": [], "textos": []}
     ass = None
-    if blocos or textos:
+    y_leg = marca.LEGENDA_POSICOES.get(leg.get("posicao", "padrao"), marca.LEGENDA["y_base"])
+    if leg.get("y"):
+        y_leg = int(leg["y"])
+    if blocos or textos or cineticos:
         if fmt == "horizontal" and textos:
             pendencias.append("Textos na tela no horizontal foram queimados como prévia; na finalização, "
                               "troque pelos MOGRTs oficiais (Seção 02).")
         ass = work / "textos.ass"
-        metricas = gerar_ass(W, H, blocos, textos, str(ass), fmt)
+        metricas = gerar_ass(W, H, blocos, textos, str(ass), fmt, cineticos=cineticos, y_legenda=y_leg)
+    metricas["legenda_y"] = y_leg
     gerar_srt(_frases_saida(palavras), str(saida / f"{slug}_legenda.srt"), leg.get("correcoes"))
 
     # --- áudio: voz + trilha (ducking) + efeitos ------------------------------
@@ -291,7 +410,20 @@ def renderizar(plano, transc, saida_dir, previa=False, slug=None, limite_s=None)
                 mix.append("[tr]")
     else:
         fc.append("[voz]anull[voz1]")
-    for k, s in enumerate(plano.get("sfx", [])):
+    sfx_lista = list(plano.get("sfx", []))
+    auto = plano.get("sfx_automatico") or {}
+    if auto.get("cinetico", True):
+        for g in cineticos:
+            for pc in [p for l in g["linhas"] for p in l]:
+                sfx_lista.append({"t": max(g["inicio"], pc["i"]), "tempo": "saida",
+                                  "asset": auto.get("asset_cinetico", "sfx_clique_teclado"),
+                                  "volume_db": auto.get("volume_cinetico_db", -30)})
+    for it in linha.itens:
+        if it.get("transicao_entrada") and auto.get("transicoes", True):
+            sfx_lista.append({"t": it["saida_ini"], "tempo": "saida",
+                              "asset": auto.get("asset_transicao", "sfx_brilho_entrada"),
+                              "volume_db": auto.get("volume_transicao_db", -24)})
+    for k, s in enumerate(sfx_lista):
         p = caminho_asset(s["asset"])
         t = linha.para_saida(s["t"], "proximo") if s.get("tempo", "bruto") == "bruto" else s["t"]
         if not p or t is None:
@@ -327,6 +459,7 @@ def renderizar(plano, transc, saida_dir, previa=False, slug=None, limite_s=None)
     if overlay_abertura:
         entradas_f += ["-i", overlay_abertura]
         vfc = f"[2:v]scale={W}:{H}:force_original_aspect_ratio=decrease,format=rgba[ab];[0:v][ab]overlay=(W-w)/2:(H-h)/2:eof_action=pass[v0]"
+    vfc, entradas_f = _tela_dividida(plano, linha, W, H, vfc, entradas_f, pendencias)
     if ass:
         fontes = dir_fontes()
         vfc += f";[v0]ass={ass}:fontsdir={fontes}[v]"

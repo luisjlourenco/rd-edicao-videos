@@ -43,6 +43,18 @@ Percorra a transcrição e, para cada momento, pergunte:
 - **Prints no celular** para notícias e telas: legíveis no 9:16. Cantos arredondados.
 - **Referências de estilo** (Seção 03): use as descrições do guia (Helena Bezzan, Adobe, Gab Ortiz, HubSpot, Le, Localiza, Letícia Vaz). **Não diga que assistiu** aos TikToks.
 
+## 3b. Vertical: texto cinético, transições e tela dividida (templates CapCut oficiais)
+Fonte: pasta "Copy animado / transições / BGs" do Drive (Seção 03 · Recursos visuais e Seção 06).
+- **Texto cinético** (`texto_cinetico`, template *07 · Animação texto modelos [RD]*): use em 6 a 10 momentos-chave de um vertical de 30 a 60 s, como gancho, virada ("spoiler"), nome do produto, benefício e CTA. Cada bloco tem de 2 a 5 linhas e mistura `base` (conectivos), `forte` (1 palavra-chave por bloco) e `serif` (ênfase emocional, ciano). Use as palavras faladas, nunca paráfrase. Entre os blocos, a legenda volta.
+- **Transições** (`transicao_entrada` no segmento): no máximo uma a cada 8 a 10 s.
+  - `flash`: virada de argumento.
+  - `zoom_shake`: salto de tempo ou chegada do produto.
+  - `brilho_azul`: abertura de bloco/lista.
+  - `deslize_azul`: respiro.
+- **Tela dividida** (`tela_dividida`): para listas e comparações, com o texto cinético na metade de cima (`y` cerca de 300). Use os BGs `bg_rd_*_animado` (prefira 10 ou 8, azul-escuro, com texto branco/ciano).
+- **Zoom**: alterne 1,0 e 1,25 por corte (punch-in do template 07).
+- Nunca cubra o rosto: os blocos ficam entre y 680 e 1211, sobre o tronco, dentro da área segura.
+
 ## 4. B-roll (`broll`)
 `{"inicio", "fim", "descricao", "fonte"}`. `fonte` = link do arquivo no Drive ou "capturar: …". O motor ainda não sobrepõe B-roll; ele entra na decupagem para finalização. Conta como "não estático" no QA.
 

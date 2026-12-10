@@ -94,6 +94,12 @@ def verificar(plano, render, saida_dir):
     met = render.get("metricas_texto") or {}
     area = marca.AREA_SEGURA
     curtas = 0
+    leg_plano = plano.get("legendas") or {}
+    leg_inferior = leg_plano.get("posicao") == "inferior" or (leg_plano.get("y") or 0) > area["y1"]
+    if leg_inferior and met.get("legendas"):
+        add("atencao", marca.SECOES["v_area"], f"Legenda na parte inferior (y={met.get('legenda_y')}), abaixo da "
+            "área segura do guia (y≤1211), por decisão de quem pediu a edição. Confira no app se a descrição "
+            "do TikTok/Reels não cobre a legenda.")
     for lg in met.get("legendas", []):
         if len(lg["texto"]) > marca.LEGENDA["max_caracteres"] and " " in lg["texto"]:
             add("bloqueante", marca.SECOES["v_legenda"], f"Legenda com mais de 12 caracteres: '{lg['texto']}'.",
@@ -104,7 +110,8 @@ def verificar(plano, render, saida_dir):
         if lg["fim"] - lg["inicio"] < marca.LEGENDA["min_duracao_s"] - 0.01:
             curtas += 1
         c = lg["caixa"]
-        if c[0] < area["x0"] or c[2] > area["x1"] or c[1] < area["y0"] or c[3] > area["y1"]:
+        y1 = 1920 - 250 if leg_inferior else area["y1"]
+        if c[0] < area["x0"] or c[2] > area["x1"] or c[1] < area["y0"] or c[3] > y1:
             add("bloqueante", marca.SECOES["v_area"], f"Legenda fora da área segura: '{lg['texto']}'.", lg["inicio"])
     if curtas:
         add("atencao", marca.SECOES["v_legenda"], f"{curtas} legenda(s) com menos de 1,4 s: a fala é mais rápida "
