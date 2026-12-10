@@ -439,6 +439,51 @@
   "asset_transicao": "sfx_brilho_entrada",
   "volume_transicao_db": -24
  },
- "_nota": "Plano do vídeo \"O Marketing Contínuo\" aprovado em 10/12/2026 (prévia v8), atualizado com os refinamentos de design de 11/12/2026: lockups de até 3 linhas que se substituem e zoom_rapido como gancho visual. Tempos no bruto desse vídeo: não reaproveite os tempos.",
- "insercoes": []
+ "insercoes": [
+  {
+   "modo": "card_texto",
+   "inicio": 88.44,
+   "fim": 92.3,
+   "linhas": [
+    "3 áreas",
+    "[1 visão única]"
+   ],
+   "y": 1010,
+   "tamanho": 76,
+   "motivo": "\"integra as três áreas em uma visão única\""
+  },
+  {
+   "modo": "cartao",
+   "inicio": 92.72,
+   "fim": 95.62,
+   "asset": "tela_vendas_historico_cliente",
+   "midia_inicio": 6.0,
+   "recorte": [
+    0.06,
+    0.4,
+    0.74,
+    0.92
+   ],
+   "largura": 820,
+   "y": 1060,
+   "motivo": "\"a informação do cliente circula em tempo real\": histórico do cliente no RD Vendas"
+  },
+  {
+   "modo": "cartao",
+   "inicio": 96.36,
+   "fim": 99.86,
+   "asset": "tela_vendas_priorizacao_ia",
+   "midia_inicio": 9,
+   "recorte": [
+    0.64,
+    0.04,
+    1.0,
+    0.8
+   ],
+   "largura": 560,
+   "y": 1010,
+   "motivo": "\"a IA define a próxima ação\": painel Priorização inteligente"
+  }
+ ],
+ "_nota": "Plano do vídeo \"O Marketing Contínuo\" (v9, 11/12/2026): gancho zoom_rapido, lockups de até 3 linhas que se substituem, inserções (card de texto + 2 telas de produto recortadas). Tempos no bruto desse vídeo: não reaproveite os tempos."
 }

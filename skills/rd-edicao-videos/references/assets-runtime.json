@@ -483,5 +483,21 @@
    "efeito": "zoom_shake",
    "uso": "Referência. Entra com zoom ~1,35x desfocado e tremor, assenta em ~0,3 s."
   }
+ },
+ "telas_produto": {
+  "tela_vendas_historico_cliente": {
+   "arquivo": "[RD-VENDAS] tela-historico-cliente-crm.mp4",
+   "id": "1l1E9VArbY3Aj9JR0i4qbf9v12QCZ5o8u",
+   "subpasta": "telas",
+   "formato": "horizontal",
+   "uso": "Histórico do cliente no RD Vendas (e-mails, automações): informação do cliente circulando. Biblioteca Telas animadas, IA e MCP."
+  },
+  "tela_vendas_priorizacao_ia": {
+   "arquivo": "[RD-Vendas] Priorizacao-inteligente-IA.mp4",
+   "id": "1X6XCQMg8lqjYWNktZ0obaqOqWjhqq7TE",
+   "subpasta": "telas",
+   "formato": "horizontal",
+   "uso": "Painel 'Priorização inteligente' (IA indica quais negociações merecem atenção) a partir de ~8 s. Biblioteca Telas animadas, IA e MCP."
+  }
  }
 }

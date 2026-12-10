@@ -72,7 +72,10 @@ def gerar(saida_dir):
                                                if perfil == "parado" else ""),
          f"- **Gancho visual nos 3 primeiros segundos:** {gancho}",
          f"- **Trilha:** {'sim, ' + str(plano['trilha'].get('volume_db')) + ' dB' if (plano.get('trilha') or {}).get('ativo') else 'sem trilha (padrão; pergunto depois das primeiras prévias)'}",
-         "- **Efeitos sonoros:** clique de teclado nos textos animados e brilho nas transições, ~−38 dB",
+         "- **Efeitos sonoros:** " + (", ".join(
+             x for x, on in (("clique de teclado nos textos animados", (plano.get("sfx_automatico") or {}).get("cinetico", True)),
+                             ("brilho nas transições", (plano.get("sfx_automatico") or {}).get("transicoes", True)))
+             if on) or "nenhum") + ((f" + {len(plano['sfx'])} pontuais" if plano.get("sfx") else "")),
          "", "## Texto final", "",
          "Trechos ~~riscados~~ saem na edição. Tempo = posição no bruto.", ""]
     for s in transc.get("segmentos", []):

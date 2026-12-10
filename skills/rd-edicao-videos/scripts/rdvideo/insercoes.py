@@ -5,7 +5,8 @@ Plano: "insercoes": [ {...}, ... ]  (tempos no BRUTO, como o resto do plano)
   modo "cartao"      imagem ou vídeo (asset do catálogo ou arquivo enviado) num cartão de cantos
                      arredondados com sombra, que entra com um "pop" (escala 86% -> 100% + fade).
                      {"modo": "cartao", "inicio", "fim", "asset" | "arquivo", "largura": 760, "y": 980,
-                      "x": 540, "raio": 36}
+                      "x": 540, "raio": 36, "recorte": [x0, y0, x1, y1] (0..1, tela simplificada),
+                      "midia_inicio": s (de onde começa o vídeo do asset)}
   modo "card_texto"  cartão da marca gerado aqui (azul-marinho, TOTVS branca, destaque em ciano entre
                      [colchetes]), até 3 linhas. Para números, listas curtas, nomes de produto.
                      {"modo": "card_texto", "inicio", "fim", "linhas": ["3 ajustes", "[em 1 dia]"],
@@ -112,7 +113,17 @@ def _cartao_midia(it, W, work, k, previa):
         return None
     info = info_midia(str(src))
     larg = int(it.get("largura", 760))
-    if info.get("largura") and info.get("altura"):
+    rec = it.get("recorte")              # [x0, y0, x1, y1] normalizados: "tela simplificada" (guia, Seção 02)
+    if rec and info.get("largura"):
+        rw, rh = (rec[2] - rec[0]) * info["largura"], (rec[3] - rec[1]) * info["altura"]
+        crop = (f"crop={int(rw) // 2 * 2}:{int(rh) // 2 * 2}:{int(rec[0] * info['largura'])}:"
+                f"{int(rec[1] * info['altura'])},")
+        alt = int(round(larg * rh / rw / 2) * 2)
+    else:
+        crop = ""
+    if rec and info.get("largura"):
+        pass
+    elif info.get("largura") and info.get("altura"):
         alt = int(round(larg * info["altura"] / info["largura"] / 2) * 2)
     else:
         alt = larg
@@ -126,15 +137,19 @@ def _cartao_midia(it, W, work, k, previa):
     dur = max(0.1, it["_dur"])
     destino = Path(work) / (f"ins{k}.mov" if eh_video else f"ins{k}.png")
     if eh_video:
-        fc = (f"[0:v]scale={larg}:{alt},format=rgba,setsar=1,fps={marca.FPS_SAIDA},trim=0:{dur:.3f}[c];"
+        fc = (f"[0:v]{crop}scale={larg}:{alt}:flags=lanczos,format=rgba,setsar=1,fps={marca.FPS_SAIDA},trim=0:{dur:.3f}[c];"
               f"[1:v]format=gray,scale={larg}:{alt}[m];[c][m]alphamerge[cm];"
               f"[2:v]format=rgba[s];[s][cm]overlay={margem}:{margem}:shortest=0:eof_action=repeat,"
               f"trim=0:{dur:.3f}[v]")
-        run(["ffmpeg", "-stream_loop", "-1", "-i", str(src), "-loop", "1", "-i", str(mask), "-loop", "1",
+        run(["ffmpeg", "-ss", f"{float(it.get('midia_inicio', 0)):.3f}", "-stream_loop", "-1", "-i", str(src), "-loop", "1", "-i", str(mask), "-loop", "1",
              "-i", str(sombra), "-filter_complex", fc, "-map", "[v]", "-t", f"{dur:.3f}", "-an",
              "-c:v", "png", "-pix_fmt", "rgba", str(destino)])
     else:
-        img = Image.open(src).convert("RGBA").resize((larg, alt), Image.LANCZOS)
+        img = Image.open(src).convert("RGBA")
+        if rec:
+            W0, H0 = img.size
+            img = img.crop((int(rec[0] * W0), int(rec[1] * H0), int(rec[2] * W0), int(rec[3] * H0)))
+        img = img.resize((larg, alt), Image.LANCZOS)
         img.putalpha(Image.composite(img.getchannel("A"), Image.new("L", (larg, alt), 0), _mascara(larg, alt, raio)))
         im = Image.open(sombra).convert("RGBA")
         im.alpha_composite(img, (margem, margem))
