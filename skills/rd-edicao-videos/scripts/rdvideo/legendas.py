@@ -270,7 +270,7 @@ def gerar_ass(W, H, blocos, textos, destino, formato="vertical", cineticos=None,
                                    "estilo": t["estilo"], "fonte_px": tam, "caixa": caixa,
                                    "cor": t.get("cor", marca.CORES["branco"])})
     for g in cineticos or []:
-        novas, met = _cinetico(W, g)
+        novas, met = _lockup(W, g) if g.get("pecas") else _cinetico(W, g)
         linhas.extend(novas)
         metricas["textos"].extend(met)
     with open(destino, "w", encoding="utf-8") as fh:
@@ -394,3 +394,115 @@ def gerar_srt(frases_saida, destino, correcoes=None, max_chars=42):
             n += 1
     with open(destino, "w", encoding="utf-8") as fh:
         fh.write("\n".join(out))
+
+# ------------------------------------------------------------------ lockups (template 07)
+# Especificação extraída do draft do CapCut "07 · Animação texto modelos [RD]":
+#  - tamanho CapCut (u) -> px de fonte ASS: TOTVS 5,7 px/u · DM Serif 6,7 px/u (em = 4,87 px/u);
+#    no template: conectivos 17–21 u, palavra forte 26–32 u, serifada 28–41 u, número 55 u.
+#  - entrada: opacidade 0 -> 76% em 0,1 s -> 100% em 0,2 s; posição desliza 0,13 da meia-largura
+#    (~70 px) com ~83% do trajeto na 1ª metade (ease-out). Palavra forte/número: escala 92% -> 100%.
+#  - branco: sombra #00131E 55%, suave, deslocada para baixo/direita.
+#  - serifada ciano: contorno preto fino, sombra preta ~68% e "néon brilhante" (bloom).
+#  - o lockup inteiro vive o tempo do corte de vídeo e sai junto com ele.
+PX_POR_U = {"TOTVS": 6.1, "DM": 6.6}      # calibrado: libass fs100 -> caixa-alta 56 px (TOTVS), 49 px (DM)
+CAP_POR_FS = {"TOTVS": 0.56, "DM": 0.49}
+EM_POR_FS = {"TOTVS": 0.80, "DM": 0.74}
+
+
+def _tinta(ttf, texto, fs, chave):
+    """(sobe, desce): quanto a tinta do texto passa acima e abaixo da linha de base, em px."""
+    f = ImageFont.truetype(ttf, max(8, int(fs * EM_POR_FS[chave])))
+    b = f.getbbox(texto, anchor="ls")
+    return -b[1], b[3]
+ESTILO_PECA = {
+    #  papel    tag ASS                          medidor            u padrão  cor padrão
+    "base":   ("\\fnTOTVS\\b1\\i0",           "TOTVS Bold",      18, "branco"),
+    "medio":  ("\\fnTOTVS SemiBold\\b0\\i0",  "TOTVS SemiBold",  20, "branco"),
+    "forte":  ("\\fnTOTVS ExtraBold\\b0\\i0", "TOTVS ExtraBold", 30, "branco"),
+    "serif":  ("\\fnDM Serif Display\\b0\\i1", "DM Serif Italic", 32, "ciano"),
+    "numero": ("\\fnTOTVS\\b1\\i0",           "TOTVS Bold",      55, "branco"),
+}
+
+
+def _alpha_hex(opac):
+    return f"&H{int(round(255 * (1 - max(0.0, min(1.0, opac))))):02X}&"
+
+
+def _lockup(W, g):
+    """g = {"inicio","fim","pecas":[{"p","papel","i","x","y","u"?,"cor"?,"de"?}]} (tempos de saída;
+    x,y = centro da peça em px no quadro 1080x1920)."""
+    area = marca.AREA_SEGURA
+    out, met = [], []
+    meds = {}
+    # 1) tamanho de cada peça (reduz se não couber na área segura a partir do seu centro)
+    prep = []
+    for pc in g["pecas"]:
+        tag, fam, u_pad, cor_pad = ESTILO_PECA[pc.get("papel", "base")]
+        if fam not in meds:
+            meds[fam] = Medidor(fam)
+        med = meds[fam]
+        ch = "DM" if fam.startswith("DM") else "TOTVS"
+        fs = int(pc.get("u", u_pad) * PX_POR_U[ch])
+        x = int(pc.get("x", W / 2))
+        larg_ok = 2 * min(x - area["x0"], area["x1"] - x)
+        while fs > 40 and med.largura(pc["p"], fs) > larg_ok:
+            fs -= 2
+        sobe, desce = _tinta(med.ttf, pc["p"], fs, ch)
+        prep.append({"fs": fs, "x": x, "ch": ch, "sobe": sobe, "desce": desce})
+    # 2) empilhamento pela tinta real, ancorado embaixo (nunca passa do limite da área segura)
+    if any(pc.get("y") is None for pc in g["pecas"]):
+        cur = g.get("ancora_y", area["y1"] - 16)
+        gap = g.get("respiro", 30)
+        for pc, pr in reversed(list(zip(g["pecas"], prep))):
+            base = cur - pr["desce"]
+            pr["y"] = int(base - CAP_POR_FS[pr["ch"]] * pr["fs"] / 2)
+            cur = base - pr["sobe"] - gap
+    for k, (pc, pr) in enumerate(zip(g["pecas"], prep)):
+        tag, fam, u_pad, cor_pad = ESTILO_PECA[pc.get("papel", "base")]
+        med = meds[fam]
+        fs, x = pr["fs"], pr["x"]
+        y = int(pc["y"]) if pc.get("y") is not None else pr["y"]
+        cor_nome = pc.get("cor", cor_pad)
+        cor_hex = marca.CORES.get(cor_nome, cor_nome)
+        serif = fam.startswith("DM")
+        forte = pc.get("papel") in ("forte", "numero")
+        de = pc.get("de") or ("esq" if k % 2 == 0 else "dir")
+        dx = -70 if de == "esq" else 70
+        if de == "baixo":
+            dx = 0
+        dy = 60 if de == "baixo" else 0
+        t0 = max(g["inicio"], min(pc["i"], g["fim"] - 0.35))
+        t1, t2, tf = t0 + 0.1, t0 + 0.2, g["fim"]
+        p0 = (x + dx, y + dy)
+        p1 = (x + int(dx * 0.17), y + int(dy * 0.17))
+
+        # camadas: (layer, cor, opacidade final, extras, deslocamento)
+        camadas = []
+        if serif:
+            camadas += [(4, "#000000", 0.55, "\\blur6\\bord0", (4, 5)),
+                        (5, cor_hex, 0.45, "\\blur22\\bord0", (0, 0)),     # bloom largo
+                        (6, cor_hex, 0.55, "\\blur8\\bord0", (0, 0)),      # bloom próximo
+                        (7, cor_hex, 1.0, "\\bord1.6\\3c&H000000&\\blur0.6", (0, 0))]
+        else:
+            camadas += [(4, "#00131E", 0.55, "\\blur7\\bord0", (5, 6)),
+                        (7, cor_hex, 1.0, "\\bord0\\blur0.4", (0, 0))]
+        for layer, cor, op, extra, (ox, oy) in camadas:
+            a_fim, a_meio = _alpha_hex(op), _alpha_hex(op * 0.76)
+            esc0, esc1 = ("\\fscx92\\fscy92", "\\fscx98\\fscy98") if forte else ("", "")
+            base = f"{{\\an5{tag}\\fs{fs}\\shad0\\c{_c(cor)}{extra}"
+            # fase A (0–0,1 s): entra e acelera; fase B (0,1–0,2 s): assenta; fase C: parada
+            fa = (f"{base}\\move({p0[0] + ox},{p0[1] + oy},{p1[0] + ox},{p1[1] + oy})"
+                  f"\\alpha&HFF&\\t(\\alpha{a_meio}){esc0}"
+                  + (f"\\t({esc1.replace(chr(92) * 2, chr(92))})" if forte else "") + "}")
+            fb = (f"{base}\\move({p1[0] + ox},{p1[1] + oy},{x + ox},{y + oy})"
+                  f"\\alpha{a_meio}\\t(\\alpha{a_fim}){esc1}"
+                  + ("\\t(\\fscx100\\fscy100)" if forte else "") + "}")
+            fc = f"{base}\\pos({x + ox},{y + oy})\\alpha{a_fim}\\fad(0,90)}}"
+            for ini, fim, txt in ((t0, t1, fa), (t1, t2, fb), (t2, tf, fc)):
+                out.append(f"Dialogue: {layer},{_t(ini)},{_t(fim)},Legenda,,0,0,0,,{txt}{pc['p']}\n")
+        lg = med.largura(pc["p"], fs)
+        met.append({"inicio": round(t0, 3), "fim": round(tf, 3), "texto": pc["p"],
+                    "estilo": "lockup_" + pc.get("papel", "base"), "fonte_px": fs,
+                    "caixa": [x - lg / 2, y + CAP_POR_FS[pr["ch"]] * fs / 2 - pr["sobe"],
+                              x + lg / 2, y + CAP_POR_FS[pr["ch"]] * fs / 2 + pr["desce"]], "cor": cor_hex})
+    return out, met

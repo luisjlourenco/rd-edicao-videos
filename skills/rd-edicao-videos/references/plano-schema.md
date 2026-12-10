@@ -33,6 +33,14 @@ O motor (`render.py`) mapeia para o tempo de saída depois dos cortes, das veloc
                                           // cada peça entra no instante em que a palavra é falada (casada na transcrição;
                                           // "fala" ajusta o casamento, "t" força o tempo); "cor": ciano|branco|#hex.
                                           // A legenda some enquanto o bloco está na tela (ele já é a legenda).
+  // Formato preferido: LOCKUP (fiel ao template 07) — um por trecho-chave, vive o tempo do corte:
+  // {"id": "produto", "inicio": 83.7, "fim": 86.64, "ancora_y": 1195, "respiro": 30,
+  //  "pecas": [{"p": "Marketing", "papel": "serif", "x": 560, "u": 38, "de": "esq"},
+  //            {"p": "CONTÍNUO", "papel": "forte", "x": 520, "u": 32, "fala": "Continuo"},
+  //            {"p": "vem para resolver", "papel": "base", "u": 18}]}
+  // u = tamanho em unidades do CapCut (template: conectivo 17–21, forte 26–34, serif 28–41, número 55);
+  // x = centro em px; y opcional (sem y, empilha pela tinta real, ancorado em ancora_y);
+  // de = esq | dir | baixo (direção do deslize). Segmento-chave: "zoom": 1.5, "y_centro": 0.375 (close no rosto).
   "tela_dividida": [{"inicio": 14.12, "fim": 17.86, "bg": "bg_rd_10_animado", "y_corte": 80}], // (03) metade de cima BG oficial, de baixo o apresentador
   "sfx_automatico": {"cinetico": true, "volume_cinetico_db": -30, "transicoes": true, "volume_transicao_db": -24}, // clique por palavra / brilho por transição (06)
   "textos_tela": [                        // vertical: queimados; horizontal: só prévia (03 estilo / 05 conteúdo)

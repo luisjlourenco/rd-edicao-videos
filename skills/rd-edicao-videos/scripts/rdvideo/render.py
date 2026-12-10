@@ -124,7 +124,11 @@ def _efeito_entrada(efeito, W, H):
 def _clipe_segmento(src, info, seg, W, H, reenq, destino, previa):
     dur = seg["fim"] - seg["inicio"]
     vel = seg.get("velocidade", 1.0) or 1.0
-    vf = "setpts=PTS-STARTPTS," + _filtro_recorte(info, W, H, reenq, seg.get("zoom", 1.0) or 1.0)
+    reenq_seg = dict(reenq)
+    for k in ("x_centro", "y_centro"):          # enquadramento por trecho (punch-in no rosto)
+        if seg.get(k) is not None:
+            reenq_seg[k] = seg[k]
+    vf = "setpts=PTS-STARTPTS," + _filtro_recorte(info, W, H, reenq_seg, seg.get("zoom", 1.0) or 1.0)
     if vel != 1.0:
         vf += f",setpts=PTS/{vel}"
     vf += f",fps={marca.FPS_SAIDA}"
@@ -214,7 +218,10 @@ def _cineticos_saida(plano, transc, linha, pendencias):
             continue
         janela = [w for w in todas if g["inicio"] - 0.4 <= w["i"] <= g["fim"] + 0.2]
         cursor, linhas = 0, []
-        pecas = g["linhas"] if isinstance(g["linhas"][0], list) else [g["linhas"]]
+        if g.get("pecas"):
+            pecas = [g["pecas"]]
+        else:
+            pecas = g["linhas"] if isinstance(g["linhas"][0], list) else [g["linhas"]]
         n_total = sum(len(l) for l in pecas)
         k_global = 0
         for l in pecas:
@@ -235,7 +242,12 @@ def _cineticos_saida(plano, transc, linha, pendencias):
                 nova.append({**pc, "i": ts if ts is not None else ini})
                 k_global += 1
             linhas.append(nova)
-        grupos.append({"inicio": ini, "fim": fim, "y": g.get("y", 820), "linhas": linhas, "id": g.get("id")})
+        if g.get("pecas"):
+            extra = {k: g[k] for k in ("ancora_y", "respiro") if k in g}
+            grupos.append({"inicio": ini, "fim": fim, "pecas": linhas[0], "linhas": linhas, "id": g.get("id"),
+                           **extra})
+        else:
+            grupos.append({"inicio": ini, "fim": fim, "y": g.get("y", 820), "linhas": linhas, "id": g.get("id")})
     return grupos
 
 

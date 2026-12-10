@@ -45,7 +45,16 @@ Percorra a transcrição e, para cada momento, pergunte:
 
 ## 3b. Vertical: texto cinético, transições e tela dividida (templates CapCut oficiais)
 Fonte: pasta "Copy animado / transições / BGs" do Drive (Seção 03 · Recursos visuais e Seção 06).
-- **Texto cinético** (`texto_cinetico`, template *07 · Animação texto modelos [RD]*): use em 6 a 10 momentos-chave de um vertical de 30 a 60 s, como gancho, virada ("spoiler"), nome do produto, benefício e CTA. Cada bloco tem de 2 a 5 linhas e mistura `base` (conectivos), `forte` (1 palavra-chave por bloco) e `serif` (ênfase emocional, ciano). Use as palavras faladas, nunca paráfrase. Entre os blocos, a legenda volta.
+- **Texto cinético em LOCKUPS** (`texto_cinetico` com `pecas`, template *07 · Animação texto modelos [RD]*):
+  - **Só nos trechos-chave:** de 4 a 6 num vertical de 45 s (gancho, virada, produto, prova/payoff). Todo o resto vai na legenda (decisão do cliente em 10/12/2026: texto animado em excesso polui).
+  - Cada lockup tem de 2 a 4 fragmentos curtos (1 a 3 palavras), com contraste forte de escala:
+    - conectivo `base` pequeno (u 17–21);
+    - 1 palavra `serif` ciano enorme (u 34–38), com bloom;
+    - opcionalmente 1 `forte` em caixa alta (u 22–34).
+  - Centros em x entre 450 e 580, alternando os lados, para um zigue-zague leve; o conjunto fica centralizado em 540. Deslize alternado esq/dir.
+  - O lockup começa na 1ª palavra do fragmento e termina no fim do corte.
+  - O segmento desse trecho ganha punch-in de close no rosto (`zoom` 1.5, `y_centro` 0.375), como no template.
+  - Use as palavras faladas, nunca paráfrase.
 - **Transições** (`transicao_entrada` no segmento): no máximo uma a cada 8 a 10 s.
   - `flash`: virada de argumento.
   - `zoom_shake`: salto de tempo ou chegada do produto.
