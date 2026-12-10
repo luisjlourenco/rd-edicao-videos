@@ -34,15 +34,19 @@ O motor (`render.py`) mapeia para o tempo de saída depois dos cortes, das veloc
                                           // "fala" ajusta o casamento, "t" força o tempo); "cor": ciano|branco|#hex.
                                           // A legenda some enquanto o bloco está na tela (ele já é a legenda).
   // Formato preferido: LOCKUP (fiel ao template 07) — um por trecho-chave, vive o tempo do corte:
-  // {"id": "produto", "inicio": 83.7, "fim": 86.64, "ancora_y": 1195, "respiro": 30,
-  //  "pecas": [{"p": "Marketing", "papel": "serif", "x": 560, "u": 38, "de": "esq"},
-  //            {"p": "CONTÍNUO", "papel": "forte", "x": 520, "u": 32, "fala": "Continuo"},
-  //            {"p": "vem para resolver", "papel": "base", "u": 18}]}
-  // u = tamanho em unidades do CapCut (template: conectivo 17–21, forte 26–34, serif 28–41, número 55);
-  // x = centro em px; y opcional (sem y, empilha pela tinta real, ancorado em ancora_y);
-  // de = esq | dir | baixo (direção do deslize). Segmento-chave: "zoom": 1.5, "y_centro": 0.375 (close no rosto).
+  // {"id": "produto", "inicio": 83.7, "fim": 86.64,
+  //  "pecas": [{"p": "O", "papel": "base", "u": 22},
+  //            {"p": "Marketing", "papel": "serif", "u": 38, "junto": true, "de": "dir"},
+  //            {"p": "CONTÍNUO", "papel": "forte", "u": 32, "fala": "Continuo"},
+  //            {"p": "vem para", "papel": "base", "u": 19},
+  //            {"p": "resolver isso", "papel": "base", "u": 19}]}
+  // u = tamanho em unidades do CapCut (template: conectivo 17–21, forte 22–34, serif 28–41, número 55);
+  // junto = mesma linha da peça anterior (alinhada pela linha de base); todas as linhas centradas em x (padrão 540);
+  // ancora_y = base do bloco (padrão 1197); empilhamento automático, ritmo tipográfico e folga mínima de 20 px;
+  // de = esq | dir | baixo (direção do deslize). Segmento-chave: "zoom": 1.5, "y_centro": 0.40 (close no rosto).
+  // As peças devem conter TODA a fala do intervalo: a legenda só some para as palavras que estão na tela.
   "tela_dividida": [{"inicio": 14.12, "fim": 17.86, "bg": "bg_rd_10_animado", "y_corte": 80}], // (03) metade de cima BG oficial, de baixo o apresentador
-  "sfx_automatico": {"cinetico": true, "volume_cinetico_db": -30, "transicoes": true, "volume_transicao_db": -24}, // clique por palavra / brilho por transição (06)
+  "sfx_automatico": {"cinetico": true, "volume_cinetico_db": -35, "transicoes": false, "volume_transicao_db": -24}, // clique por palavra / brilho por transição (06)
   "textos_tela": [                        // vertical: queimados; horizontal: só prévia (03 estilo / 05 conteúdo)
     {"inicio": 0.0, "fim": 2.2, "texto": "Ainda atualiza|o CRM na mão?", "estilo": "gancho", "destaques": ["CRM"], "cor": "#FFFFFF"}
   ],                                      // estilo: gancho | destaque_serif | palavra_chave

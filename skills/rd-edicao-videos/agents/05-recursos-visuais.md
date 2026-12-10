@@ -51,9 +51,12 @@ Fonte: pasta "Copy animado / transições / BGs" do Drive (Seção 03 · Recurso
     - conectivo `base` pequeno (u 17–21);
     - 1 palavra `serif` ciano enorme (u 34–38), com bloom;
     - opcionalmente 1 `forte` em caixa alta (u 22–34).
-  - Centros em x entre 450 e 580, alternando os lados, para um zigue-zague leve; o conjunto fica centralizado em 540. Deslize alternado esq/dir.
+  - **Eixo único centralizado** (x 540): todas as linhas centradas, sem zigue-zague (lido como desalinhamento na v4). Só o deslize de entrada alterna esq/dir.
+  - Fragmentos curtos lado a lado na mesma linha com `"junto": true` (ex.: "O | *Marketing*"). Se a linha encolher demais para caber em 600 px, quebre em outra linha.
+  - O motor empilha de baixo para cima a partir de `ancora_y`, com ritmo tipográfico (24% da altura das maiúsculas) e folga mínima de 20 px entre tintas; o espaço entre palavras da TOTVS é aberto para ~0,27 em (o padrão de 0,18 em cola as palavras).
+  - **O lockup precisa conter toda a fala do intervalo dele**: a legenda é suprimida palavra a palavra só para o que aparece na tela. Palavra falada fora dos fragmentos volta para a legenda, mas evite esse caso.
   - O lockup começa na 1ª palavra do fragmento e termina no fim do corte.
-  - O segmento desse trecho ganha punch-in de close no rosto (`zoom` 1.5, `y_centro` 0.375), como no template.
+  - O segmento desse trecho ganha punch-in de close no rosto (`zoom` 1.5, `y_centro` 0.40, com o rosto alto e o texto sobre o tronco, nunca na boca), como no template.
   - Use as palavras faladas, nunca paráfrase.
 - **Transições** (`transicao_entrada` no segmento): no máximo uma a cada 8 a 10 s.
   - `flash`: virada de argumento.

@@ -429,80 +429,127 @@ def _alpha_hex(opac):
 
 
 def _lockup(W, g):
-    """g = {"inicio","fim","pecas":[{"p","papel","i","x","y","u"?,"cor"?,"de"?}]} (tempos de saída;
-    x,y = centro da peça em px no quadro 1080x1920)."""
-    area = marca.AREA_SEGURA
-    out, met = [], []
-    meds = {}
-    # 1) tamanho de cada peça (reduz se não couber na área segura a partir do seu centro)
-    prep = []
-    for pc in g["pecas"]:
-        tag, fam, u_pad, cor_pad = ESTILO_PECA[pc.get("papel", "base")]
-        if fam not in meds:
-            meds[fam] = Medidor(fam)
-        med = meds[fam]
-        ch = "DM" if fam.startswith("DM") else "TOTVS"
-        fs = int(pc.get("u", u_pad) * PX_POR_U[ch])
-        x = int(pc.get("x", W / 2))
-        larg_ok = 2 * min(x - area["x0"], area["x1"] - x)
-        while fs > 40 and med.largura(pc["p"], fs) > larg_ok:
-            fs -= 2
-        sobe, desce = _tinta(med.ttf, pc["p"], fs, ch)
-        prep.append({"fs": fs, "x": x, "ch": ch, "sobe": sobe, "desce": desce})
-    # 2) empilhamento pela tinta real, ancorado embaixo (nunca passa do limite da área segura)
-    if any(pc.get("y") is None for pc in g["pecas"]):
-        cur = g.get("ancora_y", area["y1"] - 16)
-        gap = g.get("respiro", 30)
-        for pc, pr in reversed(list(zip(g["pecas"], prep))):
-            base = cur - pr["desce"]
-            pr["y"] = int(base - CAP_POR_FS[pr["ch"]] * pr["fs"] / 2)
-            cur = base - pr["sobe"] - gap
-    for k, (pc, pr) in enumerate(zip(g["pecas"], prep)):
-        tag, fam, u_pad, cor_pad = ESTILO_PECA[pc.get("papel", "base")]
-        med = meds[fam]
-        fs, x = pr["fs"], pr["x"]
-        y = int(pc["y"]) if pc.get("y") is not None else pr["y"]
-        cor_nome = pc.get("cor", cor_pad)
-        cor_hex = marca.CORES.get(cor_nome, cor_nome)
-        serif = fam.startswith("DM")
-        forte = pc.get("papel") in ("forte", "numero")
-        de = pc.get("de") or ("esq" if k % 2 == 0 else "dir")
-        dx = -70 if de == "esq" else 70
-        if de == "baixo":
-            dx = 0
-        dy = 60 if de == "baixo" else 0
-        t0 = max(g["inicio"], min(pc["i"], g["fim"] - 0.35))
-        t1, t2, tf = t0 + 0.1, t0 + 0.2, g["fim"]
-        p0 = (x + dx, y + dy)
-        p1 = (x + int(dx * 0.17), y + int(dy * 0.17))
+    """Lockup tipográfico do template 07.
 
-        # camadas: (layer, cor, opacidade final, extras, deslocamento)
-        camadas = []
-        if serif:
-            camadas += [(4, "#000000", 0.55, "\\blur6\\bord0", (4, 5)),
-                        (5, cor_hex, 0.45, "\\blur22\\bord0", (0, 0)),     # bloom largo
-                        (6, cor_hex, 0.55, "\\blur8\\bord0", (0, 0)),      # bloom próximo
-                        (7, cor_hex, 1.0, "\\bord1.6\\3c&H000000&\\blur0.6", (0, 0))]
+    g = {"inicio","fim","ancora_y"?, "x"?, "pecas":[{"p","papel","i","u"?,"cor"?,"de"?,"junto"?}]}
+    - Peças com "junto": true ficam na MESMA linha da anterior (ex.: "E a | gente", "3 | ajustes"),
+      alinhadas pela linha de base.
+    - Todas as linhas são centralizadas no mesmo eixo (x, padrão 540): nada de zigue-zague.
+    - Ritmo vertical tipográfico: distância da base de uma linha ao topo das maiúsculas da seguinte
+      = 24% da maior altura de maiúsculas entre as duas linhas (os descendentes podem se encaixar,
+      como no template), e a tinta de uma linha nunca encosta na outra (folga mínima de 20 px).
+    - Bloco ancorado embaixo (ancora_y, padrão logo acima do limite da área segura).
+    """
+    area = marca.AREA_SEGURA
+    eixo = g.get("x", W / 2)
+    larg_max = 2 * min(eixo - area["x0"], area["x1"] - eixo)
+    meds, out, met = {}, [], []
+    # 1) linhas
+    linhas = []
+    for pc in g["pecas"]:
+        if pc.get("junto") and linhas:
+            linhas[-1].append(pc)
         else:
-            camadas += [(4, "#00131E", 0.55, "\\blur7\\bord0", (5, 6)),
-                        (7, cor_hex, 1.0, "\\bord0\\blur0.4", (0, 0))]
-        for layer, cor, op, extra, (ox, oy) in camadas:
-            a_fim, a_meio = _alpha_hex(op), _alpha_hex(op * 0.76)
-            esc0, esc1 = ("\\fscx92\\fscy92", "\\fscx98\\fscy98") if forte else ("", "")
-            base = f"{{\\an5{tag}\\fs{fs}\\shad0\\c{_c(cor)}{extra}"
-            # fase A (0–0,1 s): entra e acelera; fase B (0,1–0,2 s): assenta; fase C: parada
-            fa = (f"{base}\\move({p0[0] + ox},{p0[1] + oy},{p1[0] + ox},{p1[1] + oy})"
-                  f"\\alpha&HFF&\\t(\\alpha{a_meio}){esc0}"
-                  + (f"\\t({esc1.replace(chr(92) * 2, chr(92))})" if forte else "") + "}")
-            fb = (f"{base}\\move({p1[0] + ox},{p1[1] + oy},{x + ox},{y + oy})"
-                  f"\\alpha{a_meio}\\t(\\alpha{a_fim}){esc1}"
-                  + ("\\t(\\fscx100\\fscy100)" if forte else "") + "}")
-            fc = f"{base}\\pos({x + ox},{y + oy})\\alpha{a_fim}\\fad(0,90)}}"
-            for ini, fim, txt in ((t0, t1, fa), (t1, t2, fb), (t2, tf, fc)):
-                out.append(f"Dialogue: {layer},{_t(ini)},{_t(fim)},Legenda,,0,0,0,,{txt}{pc['p']}\n")
-        lg = med.largura(pc["p"], fs)
-        met.append({"inicio": round(t0, 3), "fim": round(tf, 3), "texto": pc["p"],
-                    "estilo": "lockup_" + pc.get("papel", "base"), "fonte_px": fs,
-                    "caixa": [x - lg / 2, y + CAP_POR_FS[pr["ch"]] * fs / 2 - pr["sobe"],
-                              x + lg / 2, y + CAP_POR_FS[pr["ch"]] * fs / 2 + pr["desce"]], "cor": cor_hex})
+            linhas.append([pc])
+    # 2) tamanhos, larguras, tinta
+    info_linhas = []
+    for linha in linhas:
+        itens = []
+        for pc in linha:
+            tag, fam, u_pad, cor_pad = ESTILO_PECA[pc.get("papel", "base")]
+            if fam not in meds:
+                meds[fam] = Medidor(fam)
+            ch = "DM" if fam.startswith("DM") else "TOTVS"
+            itens.append({"pc": pc, "tag": tag, "fam": fam, "ch": ch, "cor_pad": cor_pad,
+                          "fs": pc.get("u", u_pad) * PX_POR_U[ch]})
+        esc = 1.0
+        while True:
+            for it in itens:
+                it["f"] = int(it["fs"] * esc)
+                it["w"] = (meds[it["fam"]].largura(it["pc"]["p"], it["f"]) + _tracking(it) * len(it["pc"]["p"])
+                           + _espaco_extra(it) * it["pc"]["p"].count(" "))
+            espaco = 0.26 * min(it["f"] * EM_POR_FS[it["ch"]] for it in itens)
+            total = sum(it["w"] for it in itens) + espaco * (len(itens) - 1)
+            if total <= larg_max or esc < 0.4:
+                break
+            esc *= 0.97
+        for it in itens:
+            it["sobe"], it["desce"] = _tinta(meds[it["fam"]].ttf, it["pc"]["p"], it["f"], it["ch"])
+            it["cap"] = CAP_POR_FS[it["ch"]] * it["f"]
+        x = eixo - total / 2
+        for it in itens:
+            it["x"] = x + it["w"] / 2
+            x += it["w"] + espaco
+        info_linhas.append({"itens": itens, "cap": max(i["cap"] for i in itens),
+                            "acento": max(i["sobe"] - i["cap"] for i in itens),
+                            "desce": max(i["desce"] for i in itens)})
+    # 3) linhas de base, de baixo para cima
+    base = g.get("ancora_y", area["y1"] - 14) - info_linhas[-1]["desce"]
+    for k in range(len(info_linhas) - 1, -1, -1):
+        L = info_linhas[k]
+        L["base"] = base
+        if k:
+            cima = info_linhas[k - 1]
+            ritmo = 0.24 * max(L["cap"], cima["cap"]) + 4
+            topo_tinta = base - L["cap"] - max(0, L["acento"])      # topo real da linha de baixo
+            # base da linha de cima: ritmo tipográfico, mas a tinta nunca encosta (folga mínima 20 px)
+            base = min(base - L["cap"] - ritmo, topo_tinta - 20 - cima["desce"])
+    # 4) eventos
+    seq = 0
+    for L in info_linhas:
+        for it in L["itens"]:
+            pc = it["pc"]
+            cor_hex = marca.CORES.get(pc.get("cor", it["cor_pad"]), pc.get("cor", it["cor_pad"]))
+            serif = it["ch"] == "DM"
+            forte = pc.get("papel") in ("forte", "numero")
+            x = int(round(it["x"]))
+            y = int(round(L["base"] - it["cap"] / 2))          # \\an5 centraliza as maiúsculas
+            de = pc.get("de") or ("esq" if seq % 2 == 0 else "dir")
+            seq += 1
+            dx, dy = {"esq": (-70, 0), "dir": (70, 0), "baixo": (0, 50)}[de]
+            t0 = max(g["inicio"], min(pc["i"], g["fim"] - 0.35))
+            t1, t2, tf = t0 + 0.1, t0 + 0.2, g["fim"]
+            p0 = (x + dx, y + dy)
+            p1 = (x + int(dx * 0.17), y + int(dy * 0.17))
+            fsp = f"\\fsp{_tracking(it):g}"
+            ext = _espaco_extra(it)
+            texto = pc["p"].replace(" ", f"{{\\fsp{_tracking(it) + ext:g}}} {{\\fsp{_tracking(it):g}}}") if ext else pc["p"]
+            if serif:   # sombra preta suave + bloom sutil ("néon brilhante") + contorno fino
+                camadas = [(4, "#000000", 0.50, "\\blur5\\bord0", (3, 4)),
+                           (5, cor_hex, 0.30, "\\blur13\\bord2", (0, 0)),
+                           (7, cor_hex, 1.0, "\\bord0.9\\3c&H000000&\\3a&H70&\\blur0.5", (0, 0))]
+            else:       # sombra azul-marinho #00131E 55%, suave, para baixo/direita
+                camadas = [(4, "#00131E", 0.55, "\\blur6\\bord0", (4, 5)),
+                           (7, cor_hex, 1.0, "\\bord0\\blur0.4", (0, 0))]
+            for layer, cor, op, extra, (ox, oy) in camadas:
+                a_fim, a_meio = _alpha_hex(op), _alpha_hex(op * 0.76)
+                b = f"{{\\an5{it['tag']}\\fs{it['f']}{fsp}\\shad0\\c{_c(cor)}{extra}"
+                esc0 = "\\fscx92\\fscy92\\t(\\fscx98\\fscy98)" if forte else ""
+                esc1 = "\\fscx98\\fscy98\\t(\\fscx100\\fscy100)" if forte else ""
+                fa = (f"{b}\\move({p0[0] + ox},{p0[1] + oy},{p1[0] + ox},{p1[1] + oy})"
+                      f"\\alpha&HFF&\\t(\\alpha{a_meio}){esc0}}}")
+                fb = (f"{b}\\move({p1[0] + ox},{p1[1] + oy},{x + ox},{y + oy})"
+                      f"\\alpha{a_meio}\\t(\\alpha{a_fim}){esc1}}}")
+                fc = f"{b}\\pos({x + ox},{y + oy})\\alpha{a_fim}\\fad(0,90)}}"
+                for ini, fim, txt in ((t0, t1, fa), (t1, t2, fb), (t2, tf, fc)):
+                    out.append(f"Dialogue: {layer},{_t(ini)},{_t(fim)},Legenda,,0,0,0,,{txt}{texto}\n")
+            met.append({"inicio": round(t0, 3), "fim": round(tf, 3), "texto": pc["p"],
+                        "estilo": "lockup_" + pc.get("papel", "base"), "fonte_px": it["f"],
+                        "caixa": [x - it["w"] / 2, L["base"] - it["sobe"], x + it["w"] / 2, L["base"] + it["desce"]],
+                        "cor": cor_hex})
     return out, met
+
+
+def _espaco_extra(it):
+    """A TOTVS tem espaço de palavra estreito (0,18 em): abre para ~0,27 em, como no template CapCut."""
+    return round(0.07 * it["f"], 1) if it["ch"] == "TOTVS" else round(0.02 * it["f"], 1)
+
+
+def _tracking(it):
+    """Espaçamento entre letras (px): caixa-alta forte levemente aberta, serifada levemente fechada."""
+    papel = it["pc"].get("papel", "base")
+    if papel in ("forte", "numero"):
+        return round(0.012 * it["f"], 1)
+    if papel == "serif":
+        return round(-0.006 * it["f"], 1)
+    return 0

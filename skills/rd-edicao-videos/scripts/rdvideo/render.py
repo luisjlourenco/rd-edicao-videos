@@ -205,6 +205,18 @@ def _norm(p):
     return re.sub(r"[^a-z0-9%]", "", p)
 
 
+def _coberta(w, cineticos):
+    """A palavra falada w (tempo de saída) está dentro de um texto animado que a exibe?"""
+    meio = (w["i"] + w["f"]) / 2
+    for g in cineticos:
+        if g["inicio"] - 0.02 <= meio <= g["fim"]:
+            mostrados = {_norm(x) for pc in (g.get("pecas") or [p for l in g["linhas"] for p in l])
+                         for x in (pc.get("fala") or pc["p"]).split() + pc["p"].split()}
+            if _norm(w["p"]) in mostrados or _norm(w["p"])[:5] in {m[:5] for m in mostrados if m}:
+                return True
+    return False
+
+
 def _cineticos_saida(plano, transc, linha, pendencias):
     """Converte plano["texto_cinetico"] (tempos do bruto) em grupos com o instante de SAÍDA de
     cada peça, casando cada peça com a palavra falada na transcrição (sincronia por palavra)."""
@@ -243,7 +255,7 @@ def _cineticos_saida(plano, transc, linha, pendencias):
                 k_global += 1
             linhas.append(nova)
         if g.get("pecas"):
-            extra = {k: g[k] for k in ("ancora_y", "respiro") if k in g}
+            extra = {k: g[k] for k in ("ancora_y", "respiro", "x") if k in g}
             grupos.append({"inicio": ini, "fim": fim, "pecas": linhas[0], "linhas": linhas, "id": g.get("id"),
                            **extra})
         else:
@@ -359,12 +371,18 @@ def renderizar(plano, transc, saida_dir, previa=False, slug=None, limite_s=None)
     blocos = []
     cineticos = _cineticos_saida(plano, transc, linha, pendencias)
     if leg.get("ativo") and fmt == "vertical":
-        blocos = blocos_legenda(palavras, leg.get("correcoes"), leg.get("destaques"),
+        pal_leg = palavras
+        if leg.get("ocultar_no_cinetico", True):
+            # palavra a palavra: sai da legenda só o que o texto animado já mostra na tela
+            pal_leg = [w for w in palavras if not _coberta(w, cineticos)]
+        blocos = blocos_legenda(pal_leg, leg.get("correcoes"), leg.get("destaques"),
                                 marca.LEGENDA["max_caracteres"], marca.LEGENDA["min_duracao_s"],
                                 limite=linha.inicio_encerramento())
-        if leg.get("ocultar_no_cinetico", True):   # o texto cinético já É a legenda naquele trecho
-            blocos = [b for b in blocos if not any(b["inicio"] < g["fim"] and b["fim"] > g["inicio"] - 0.05
-                                                   for g in cineticos)]
+        # legenda nunca aparece junto com um texto animado (evita dois textos disputando a leitura)
+        for b in blocos:
+            for g in cineticos:
+                if b["inicio"] < g["inicio"] < b["fim"]:
+                    b["fim"] = round(g["inicio"] - 0.02, 3)
     elif leg.get("ativo") and fmt == "horizontal":
         pendencias.append("Legenda queimada ignorada no horizontal: o guia usa legenda automática do "
                           "YouTube (Seção 02 · Legendas).")
