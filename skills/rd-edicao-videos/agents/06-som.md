@@ -44,7 +44,7 @@ Só a **biblioteca do Drive** (Seção 04), que tem direito de uso coberto. **Nu
 `trilha`, `sfx`, `audio` + justificativa (arquivo, pasta, por quê).
 
 ## Volumes de referência (calibrados com o cliente em 10/12/2026)
-- Trilha: −26 dB com ducking. A primeira versão, a −20 dB, foi considerada alta.
-- SFX pontuais (pop, swoosh): de −20 a −22 dB.
-- O clique de teclado do texto cinético fica a −30 dB e o brilho de transição a −24 dB, ambos automáticos (`sfx_automatico`).
+- Trilha: −29 dB com ducking. A −20 dB e depois a −26 dB, o cliente ainda considerou alta.
+- SFX pontuais (pop, swoosh, brilho de transição): por preferência do cliente, NÃO usar. Mantenha só o clique de teclado (typing) do texto cinético.
+- O clique de teclado do texto cinético fica a −30 dB (`sfx_automatico.cinetico`). Deixe `sfx_automatico.transicoes` em false.
 - "Metade do volume" = −6 dB (amplitude). Se ainda parecer alto, a percepção de "metade" fica perto de −10 dB.

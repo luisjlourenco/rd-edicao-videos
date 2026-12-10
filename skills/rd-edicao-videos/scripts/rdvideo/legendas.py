@@ -303,9 +303,10 @@ def _cinetico(W, g, desliza=70, ent_ms=200, sai_ms=150):
         return meds[f]
     out, met = [], []
     y = g.get("y", 820)
-    area = marca.AREA_SEGURA                      # respeita a área segura (botões à direita)
-    largura_max = area["x1"] - area["x0"] - 10
-    centro = (area["x0"] + area["x1"]) / 2
+    area = marca.AREA_SEGURA
+    centro = W / 2                                 # centralizado na tela (como o template 07)
+    # largura simétrica que não invade a coluna de botões à direita (x1) nem a margem esquerda
+    largura_max = 2 * min(centro - area["x0"], area["x1"] - centro) - 10
     for linha in g["linhas"]:
         # tamanhos: reduz a linha inteira se passar da largura útil
         esc = 1.0
