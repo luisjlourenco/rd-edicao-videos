@@ -5,6 +5,9 @@ Elas **complementam** o guia oficial; se houver conflito com a Seção 05 ("O qu
 Exemplo completo de plano aprovado: `templates/exemplo-plano-vertical-aprovado.json`.
 
 ## 1. Fluxo de trabalho
+- **Primeiro a proposta, depois a edição (economia de créditos).** Antes de qualquer render, o agente 00
+  (`agents/00-proposta.md`, `rdv.py proposta`) mostra o texto final, os destaques, as inserções e a duração
+  aproximada. Só renderize depois do "aprova".
 - Trabalhe por **prévias iterativas** (`rdv.py render --previa`). Cada rodada de ajustes gera uma prévia nova
   (`entrega/previa-vN_<slug>.mp4`) e guarda o plano anterior (`plano_vN.json`) para voltar atrás com um comando.
 - Prévias e entregas vão para a pessoa pelo chat. Nada é gravado no Drive (Drive só leitura).
@@ -39,6 +42,7 @@ Exemplo completo de plano aprovado: `templates/exemplo-plano-vertical-aprovado.j
 - Cada lockup **contém toda a fala do seu intervalo**, com as palavras faladas (sem paráfrase).
 - **Eixo único centralizado em x = 540**: nada de zigue-zague nem de centralizar pela área segura (x 480
   parece deslocado para a esquerda). Largura útil simétrica de 600 px.
+- **No máximo 3 linhas por lockup**; blocos seguidos se substituem (ver 4b).
 - Hierarquia: conectivo `base` pequeno; 1 palavra `serif` (DM Serif Italic) ciano grande; `forte` em caixa alta.
   Peças curtas lado a lado com `"junto": true`; se a linha encolher demais, quebre em outra linha.
 - Espaçamento: ritmo de 24% da altura das maiúsculas entre linhas, folga mínima de 20 px entre tintas,
@@ -47,6 +51,18 @@ Exemplo completo de plano aprovado: `templates/exemplo-plano-vertical-aprovado.j
   deslize curto (parâmetros do template no motor).
 - Punch-in no rosto durante o lockup (`zoom` 1.5, `y_centro` ~0.40): rosto alto, texto sobre o tronco,
   **nunca sobre a boca**.
+
+## 4b. Refinamentos do time de design e branding (11/12/2026)
+- **Vídeo parado ou dinâmico?** Avalie sempre (`dinamismo.perfil` no diagnóstico + folha de contato).
+  Vídeo parado (só a pessoa sentada, fundo estático) pede **gancho visual nos primeiros segundos**: zoom
+  rápido na primeira frase (`movimento: zoom_rapido`) ou outro movimento/tela que chame a atenção.
+- **Menos coisa na tela:** copy destacada com **no máximo 3 linhas**, em qualquer lugar (inclusive na tela
+  dividida, onde o texto não pode ir se acumulando). Exceção só para fonte grande intencional cobrindo a tela.
+  Fala longa = blocos curtos que se substituem.
+- **Apresentador único:** sugira **B-roll ou elementos na tela** (`insercoes`: card de texto, cartão com
+  imagem/vídeo, B-roll em tela cheia) nos trechos-chave, sem cobrir o rosto.
+- As referências em vídeo enviadas pelo time (Shorts do YouTube e vídeos do Drive acima de 10 MB) não abrem
+  por aqui: os critérios acima são a descrição do time. Se precisar ver, peça trechos curtos pelo chat.
 
 ## 5. Recursos visuais
 - Transições oficiais (flash, zoom_shake, brilho_azul, deslize_azul) com moderação: uma a cada 8 a 10 s.

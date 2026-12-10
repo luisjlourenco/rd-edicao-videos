@@ -13,8 +13,10 @@ O motor (`render.py`) mapeia para o tempo de saída depois dos cortes, das veloc
   "reenquadramento": {"modo": "recorte", "x_centro": 0.5, "y_centro": null}, // ou {"modo":"nenhum"} (01)
 
   "segmentos": [                          // ordem = ordem no vídeo final         (02; zoom: 05)
-    {"id": 0, "inicio": 12.40, "fim": 15.10, "velocidade": 1.0, "zoom": 1.0}
-  ],
+    {"id": 0, "inicio": 12.40, "fim": 15.10, "velocidade": 1.0, "zoom": 1.0,
+     "movimento": {"tipo": "zoom_rapido", "zoom": 1.3, "dur": 0.3, "foco_y": 0.36}}
+  ],                                      // movimento (05): zoom_rapido (gancho visual de vídeo parado) |
+                                          //   push_in | push_out (zoom lento ao longo do trecho)
 
   "abertura": {"ativo": true, "asset": "intro_16x9", "modo": "apos_gancho", "apos_segmento": 0}, // modo: apos_gancho|pre_roll|overlay (04)
   "encerramento": {"ativo": true, "asset": "assinatura_final_vertical_curta"},                    // (04)
@@ -45,6 +47,15 @@ O motor (`render.py`) mapeia para o tempo de saída depois dos cortes, das veloc
   // ancora_y = base do bloco (padrão 1197); empilhamento automático, ritmo tipográfico e folga mínima de 20 px;
   // de = esq | dir | baixo (direção do deslize). Segmento-chave: "zoom": 1.5, "y_centro": 0.40 (close no rosto).
   // As peças devem conter TODA a fala do intervalo: a legenda só some para as palavras que estão na tela.
+  // "tela_cheia": true no lockup libera mais de 3 linhas (fonte grande cobrindo a tela). Sem isso, o QA
+  // bloqueia lockup com mais de 3 linhas: divida em blocos seguidos que se substituem.
+  "insercoes": [                          // (05) elementos na tela sobre o apresentador (renderizados pelo motor)
+    {"modo": "card_texto", "inicio": 20.0, "fim": 22.5, "linhas": ["3 times", "[1 visão do cliente]"],
+     "rotulo": "RD STATION", "y": 1000, "tamanho": 64, "motivo": "número-chave"},     // [ ] = ciano; máx. 3 linhas
+    {"modo": "cartao", "inicio": 30.0, "fim": 32.5, "asset": "<chave>" , "largura": 620, "x": 540, "y": 1000},
+                                          // ou "arquivo": caminho de imagem/vídeo enviado; cantos arredondados + pop
+    {"modo": "tela_cheia", "inicio": 40.0, "fim": 41.8, "arquivo": "<b-roll.mp4>"}   // cobre o quadro, voz continua
+  ],
   "tela_dividida": [{"inicio": 14.12, "fim": 17.86, "bg": "bg_rd_10_animado", "y_corte": 80}], // (03) metade de cima BG oficial, de baixo o apresentador
   "sfx_automatico": {"cinetico": true, "volume_cinetico_db": -38, "transicoes": true, "volume_transicao_db": -38}, // clique por palavra / brilho por transição (06); padrão: todos ligados
   "textos_tela": [                        // vertical: queimados; horizontal: só prévia (03 estilo / 05 conteúdo)

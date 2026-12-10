@@ -12,7 +12,7 @@ import re
 import shutil
 from pathlib import Path
 
-from . import marca
+from . import insercoes, marca
 from .comum import caminho_asset, dir_fontes, info_midia, mmss_curto, run, salvar_json
 from .legendas import blocos_legenda, gerar_ass, gerar_srt
 
@@ -121,6 +121,36 @@ def _efeito_entrada(efeito, W, H):
     return None
 
 
+def _movimento(mov, W, H, dur):
+    """Movimento de câmera virtual no trecho (gancho visual para vídeo parado).
+    mov = {"tipo": "zoom_rapido"|"push_in"|"push_out", "zoom": 1.3, "dur": 0.3, "foco_y": 0.36}
+    - zoom_rapido: aproxima rápido (ease-out) no início do trecho e segura: o "soco" do gancho.
+    - push_in / push_out: aproximação/afastamento lento e contínuo ao longo do trecho.
+    O foco fica no rosto (foco_y = altura do rosto no quadro de saída, 0..1)."""
+    if not mov:
+        return None
+    if isinstance(mov, str):
+        mov = {"tipo": mov}
+    fps = marca.FPS_SAIDA
+    z = float(mov.get("zoom", 1.3 if mov.get("tipo") == "zoom_rapido" else 1.15))
+    fy = float(mov.get("foco_y", 0.36))
+    tipo = mov.get("tipo")
+    if tipo == "zoom_rapido":
+        n = max(2, int(float(mov.get("dur", 0.3)) * fps))
+        p = f"min(1,in/{n})"
+        zexp = f"1+{z - 1:.4f}*(1-pow(1-{p},3))"
+    elif tipo in ("push_in", "push_out"):
+        n = max(2, int(dur * fps))
+        p = f"min(1,in/{n})"
+        zexp = (f"1+{z - 1:.4f}*{p}" if tipo == "push_in" else f"{z:.4f}-{z - 1:.4f}*{p}")
+    else:
+        return None
+    # superamostra 2x para o zoom lento não "tremer" (zoompan anda em pixels inteiros)
+    return (f"scale={W * 2}:{H * 2}:flags=lanczos,"
+            f"zoompan=z='{zexp}':x='iw/2-iw/zoom/2':y='max(0,min(ih-ih/zoom,ih*{fy}-ih/zoom*{fy}))':"
+            f"d=1:s={W}x{H}:fps={fps}")
+
+
 def _clipe_segmento(src, info, seg, W, H, reenq, destino, previa):
     dur = seg["fim"] - seg["inicio"]
     vel = seg.get("velocidade", 1.0) or 1.0
@@ -132,6 +162,9 @@ def _clipe_segmento(src, info, seg, W, H, reenq, destino, previa):
     if vel != 1.0:
         vf += f",setpts=PTS/{vel}"
     vf += f",fps={marca.FPS_SAIDA}"
+    mv = _movimento(seg.get("movimento"), W, H, dur / vel)
+    if mv:
+        vf += "," + mv
     ef = _efeito_entrada(seg.get("transicao_entrada"), W, H)
     if ef:
         vf += "," + ef
@@ -490,6 +523,8 @@ def renderizar(plano, transc, saida_dir, previa=False, slug=None, limite_s=None)
         entradas_f += ["-i", overlay_abertura]
         vfc = f"[2:v]scale={W}:{H}:force_original_aspect_ratio=decrease,format=rgba[ab];[0:v][ab]overlay=(W-w)/2:(H-h)/2:eof_action=pass[v0]"
     vfc, entradas_f = _tela_dividida(plano, linha, W, H, vfc, entradas_f, pendencias)
+    vfc, entradas_f, met_ins = insercoes.aplicar(plano, linha, W, H, vfc, entradas_f, work, pendencias, previa)
+    metricas["insercoes"] = met_ins
     if ass:
         fontes = dir_fontes()
         vfc += f";[v0]ass={ass}:fontsdir={fontes}[v]"

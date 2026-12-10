@@ -17,8 +17,13 @@
    "inicio": 1.14,
    "fim": 4.82,
    "velocidade": 1.05,
-   "zoom": 1.5,
-   "y_centro": 0.403
+   "zoom": 1.0,
+   "y_centro": 0.403,
+   "movimento": {
+    "tipo": "zoom_rapido",
+    "zoom": 1.3,
+    "dur": 0.3
+   }
   },
   {
    "id": 1,
@@ -176,9 +181,9 @@
  },
  "texto_cinetico": [
   {
-   "id": "gancho",
+   "id": "gancho_1",
    "inicio": 2.38,
-   "fim": 4.82,
+   "fim": 3.52,
    "pecas": [
     {
      "p": "o tanto de",
@@ -191,7 +196,14 @@
      "papel": "serif",
      "u": 36,
      "de": "dir"
-    },
+    }
+   ]
+  },
+  {
+   "id": "gancho_2",
+   "inicio": 3.56,
+   "fim": 4.82,
+   "pecas": [
     {
      "p": "que existe nas",
      "papel": "base",
@@ -227,9 +239,9 @@
    ]
   },
   {
-   "id": "problema",
+   "id": "problema_1",
    "inicio": 10.4,
-   "fim": 13.96,
+   "fim": 12.14,
    "pecas": [
     {
      "p": "o problema",
@@ -242,7 +254,14 @@
      "papel": "serif",
      "u": 38,
      "de": "dir"
-    },
+    }
+   ]
+  },
+  {
+   "id": "problema_2",
+   "inicio": 12.18,
+   "fim": 13.96,
+   "pecas": [
     {
      "p": "nas",
      "papel": "base",
@@ -258,9 +277,9 @@
    ]
   },
   {
-   "id": "times",
+   "id": "times_1",
    "inicio": 14.12,
-   "fim": 17.86,
+   "fim": 15.28,
    "ancora_y": 925,
    "pecas": [
     {
@@ -268,7 +287,15 @@
      "papel": "base",
      "u": 18,
      "de": "esq"
-    },
+    }
+   ]
+  },
+  {
+   "id": "times_2",
+   "inicio": 15.32,
+   "fim": 16.68,
+   "ancora_y": 925,
+   "pecas": [
     {
      "p": "marketing,",
      "papel": "serif",
@@ -286,7 +313,15 @@
      "papel": "serif",
      "u": 29,
      "de": "dir"
-    },
+    }
+   ]
+  },
+  {
+   "id": "times_3",
+   "inicio": 16.72,
+   "fim": 17.86,
+   "ancora_y": 925,
+   "pecas": [
     {
      "p": "QUE NÃO",
      "papel": "forte",
@@ -302,9 +337,9 @@
    ]
   },
   {
-   "id": "produto",
+   "id": "produto_1",
    "inicio": 83.7,
-   "fim": 86.64,
+   "fim": 85.12,
    "pecas": [
     {
      "p": "O",
@@ -325,7 +360,14 @@
      "u": 32,
      "fala": "Continuo",
      "de": "baixo"
-    },
+    }
+   ]
+  },
+  {
+   "id": "produto_2",
+   "inicio": 85.16,
+   "fim": 86.64,
+   "pecas": [
     {
      "p": "vem para",
      "papel": "base",
@@ -341,9 +383,9 @@
    ]
   },
   {
-   "id": "historia",
+   "id": "historia_1",
    "inicio": 105.82,
-   "fim": 109.6,
+   "fim": 107.24,
    "pecas": [
     {
      "p": "a mesma",
@@ -356,7 +398,14 @@
      "papel": "serif",
      "u": 40,
      "de": "dir"
-    },
+    }
+   ]
+  },
+  {
+   "id": "historia_2",
+   "inicio": 107.28,
+   "fim": 109.6,
+   "pecas": [
     {
      "p": "daquele mesmo",
      "papel": "base",
@@ -390,5 +439,6 @@
   "asset_transicao": "sfx_brilho_entrada",
   "volume_transicao_db": -24
  },
- "_nota": "Plano aprovado do vídeo \"O Marketing Contínuo\" (10/12/2026, prévia v8). Use como referência de lockups, punch-in, transições, tela dividida e som. Tempos no bruto desse vídeo: não reaproveite os tempos."
+ "_nota": "Plano do vídeo \"O Marketing Contínuo\" aprovado em 10/12/2026 (prévia v8), atualizado com os refinamentos de design de 11/12/2026: lockups de até 3 linhas que se substituem e zoom_rapido como gancho visual. Tempos no bruto desse vídeo: não reaproveite os tempos.",
+ "insercoes": []
 }

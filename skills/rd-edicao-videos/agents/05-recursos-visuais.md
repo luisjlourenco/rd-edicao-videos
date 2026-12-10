@@ -36,6 +36,38 @@ Percorra a transcrição e, para cada momento, pergunte:
 - BGs horizontais: `Fundo-texturas-BG-RD-Station-1..14`, para telas de produto e MOGRTs de tela cheia.
 
 ## 3. Vertical: textos, zoom e B-roll
+
+### 3a. Gancho visual (vídeo PARADO: obrigatório)
+Vídeo parado (`diagnostico.json → dinamismo.perfil = "parado"`: apresentador sentado, câmera fixa, fundo
+estático) precisa de **movimento ou tela que chame a atenção nos primeiros segundos**, junto com a 1ª frase:
+- **Zoom rápido** (preferido): no 1º segmento, `"zoom": 1.0` + `"movimento": {"tipo": "zoom_rapido", "zoom": 1.3, "dur": 0.3}`.
+  A câmera "soca" no rosto em 0,3 s e segura.
+- **Aproximação lenta**: `"movimento": {"tipo": "push_in", "zoom": 1.15}` ao longo do trecho (tensão crescente).
+  `push_out` abre o quadro (revelação).
+- Alternativas: transição `flash`/`zoom_shake` no 2º segmento, ou uma inserção (card/B-roll) até 3 s.
+- `foco_y` (padrão 0,36) é a altura do rosto no quadro: o zoom fecha nele.
+- Em vídeo dinâmico, use só se o 1º segundo não tiver movimento próprio.
+
+### 3c. Copy enxuta: no máximo 3 linhas na tela
+- **Toda copy destacada (lockup, card de texto, texto na tela) ocupa no máximo 3 linhas.** Treine o olhar:
+  menos coisa na tela. A exceção é intencional: fonte grande cobrindo a tela inteira (`"tela_cheia": true` no lockup).
+- Fala longa num trecho-chave? **Divida em blocos que se substituem** (ex.: "mas nos times de" → "*marketing, /
+  vendas / e atendimento*" → "**QUE NÃO / SE FALAM**"), nunca um bloco que cresce até 5 ou 6 linhas.
+  Isso vale também na tela dividida.
+- O QA bloqueia lockup ou card com mais de 3 linhas.
+
+### 3d. Inserções na tela e B-roll (vídeo de apresentador único: sugira sempre)
+Nos trechos-chave, quebre o "só uma pessoa falando" com elementos na tela (`insercoes`, ver `references/plano-schema.md`):
+- **`card_texto`**: cartão da marca (azul-marinho, TOTVS branca, destaque em ciano) para número, lista curta,
+  nome de produto ou conceito. Até 3 linhas. Ex.: `["3 times", "[1 visão do cliente]"]`.
+- **`cartao`**: imagem ou vídeo em cartão de cantos arredondados com sombra e entrada em "pop": tela simplificada
+  de produto (biblioteca "Telas animadas, IA e MCP"), print, logo, foto enviada.
+- **`tela_cheia`**: B-roll cobrindo o quadro (a voz continua), 1 a 2 s, para ilustrar a fala.
+- Posição: **nunca sobre o rosto**. Use o espaço livre (topo lateral ou tronco, y 900–1200) e não dispute com
+  lockup nem legenda no mesmo instante (o QA mede).
+- Ritmo: 2 a 4 inserções em ~45 s, nos trechos-chave que não têm lockup. Uma ideia por inserção, 1,5 a 3 s.
+- Só assets existentes no Drive ou arquivos enviados por quem pediu. Sem asset: registre em `broll` como
+  "B-roll a captar/enviar", com a descrição, para a pessoa aprovar na proposta (agente 00).
 - **Gancho** (`estilo: gancho`) de 0 a ~2,5 s, com a pergunta ou provocação que o agente 02 escolheu.
 - 1 a 3 `destaque_serif` / `palavra_chave` nos momentos de pico (número, virada, conclusão).
 - **Zoom:** o motor alterna 1.0/1.15 a cada ~2,8 s. Aumente para 1.2 em reações e ênfases, e volte a 1.0 em mudança de assunto.
@@ -47,7 +79,7 @@ Percorra a transcrição e, para cada momento, pergunte:
 Fonte: pasta "Copy animado / transições / BGs" do Drive (Seção 03 · Recursos visuais e Seção 06).
 - **Texto cinético em LOCKUPS** (`texto_cinetico` com `pecas`, template *07 · Animação texto modelos [RD]*):
   - **Só nos trechos-chave:** de 4 a 6 num vertical de 45 s (gancho, virada, produto, prova/payoff). Todo o resto vai na legenda (decisão do cliente em 10/12/2026: texto animado em excesso polui).
-  - Cada lockup tem de 2 a 4 fragmentos curtos (1 a 3 palavras), com contraste forte de escala:
+  - Cada lockup tem de 2 a 3 linhas (fragmentos curtos de 1 a 3 palavras; nunca mais de 3 linhas, ver 3c), com contraste forte de escala:
     - conectivo `base` pequeno (u 17–21);
     - 1 palavra `serif` ciano enorme (u 34–38), com bloom;
     - opcionalmente 1 `forte` em caixa alta (u 22–34).
@@ -68,7 +100,7 @@ Fonte: pasta "Copy animado / transições / BGs" do Drive (Seção 03 · Recurso
 - Nunca cubra o rosto: os blocos ficam entre y 680 e 1211, sobre o tronco, dentro da área segura.
 
 ## 4. B-roll (`broll`)
-`{"inicio", "fim", "descricao", "fonte"}`. `fonte` = link do arquivo no Drive ou "capturar: …". O motor ainda não sobrepõe B-roll; ele entra na decupagem para finalização. Conta como "não estático" no QA.
+`{"inicio", "fim", "descricao", "fonte"}`. `fonte` = link do arquivo no Drive ou "capturar: …". É a lista de B-roll **sem arquivo ainda** (pedido de captação/envio). Quando o arquivo existir, ele vira uma `insercao` (`cartao` ou `tela_cheia`), que o motor renderiza.
 
 ## Saída
-`mogrts`, `broll`, conteúdo de `textos_tela`, ajustes de `zoom`. Para cada item: minutagem + motivo + arquivo/link oficial.
+`mogrts`, `broll`, `insercoes`, `texto_cinetico`, conteúdo de `textos_tela`, ajustes de `zoom` e `movimento` (gancho). Para cada item: minutagem + motivo + arquivo/link oficial.

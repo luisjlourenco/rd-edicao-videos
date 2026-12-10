@@ -20,11 +20,12 @@ Antes de cada trabalho, confira se a data no nome do arquivo do Drive é mais no
 
 | # | Agente | Arquivo | Decide (campos do `plano.json`) |
 |---|---|---|---|
-| 01 | Triagem de canal e formato | `agents/01-triagem.md` | `formato`, `canais`, `reenquadramento`, `titulo_trabalho` |
+| 00 | Proposta para aprovação (antes de editar) | `agents/00-proposta.md` | nenhum: consolida texto final, destaques, inserções e duração em `proposta.md` e espera o "aprova" |
+| 01 | Triagem de canal e formato | `agents/01-triagem.md` | `formato`, `canais`, `reenquadramento`, `titulo_trabalho` + perfil parado/dinâmico |
 | 02 | Decupagem e ritmo | `agents/02-decupagem.md` | `segmentos` (cortes, velocidade) |
 | 03 | Identidade visual e estilo | `agents/03-identidade.md` | `legendas`, estilo/cor de `textos_tela`, `cor` |
 | 04 | Entrada, transição e saída | `agents/04-estrutura.md` | `abertura`, `encerramento`, `transicoes` |
-| 05 | Recursos visuais e produto | `agents/05-recursos-visuais.md` | `mogrts`, `broll`, conteúdo de `textos_tela`, `zoom` |
+| 05 | Recursos visuais e produto | `agents/05-recursos-visuais.md` | `mogrts`, `broll`, `insercoes`, `texto_cinetico`, conteúdo de `textos_tela`, `zoom`, `movimento` (gancho visual) |
 | 06 | Som | `agents/06-som.md` | `trilha`, `sfx`, `audio` |
 | 07 | Compliance (veto) | `agents/07-compliance.md` | nenhum: aprova ou devolve |
 | 08 | Publicação | `agents/08-publicacao.md` | copy por rede e pacote de entrega |
@@ -97,12 +98,13 @@ renderizar em alta só no fim. Se a pessoa pedir "direto", pule os portões 1 e 
 
 ```
 0. Recebimento     → pasta de trabalho: entrega/<slug>/
-1. Triagem   (01)  → rdv.py diagnosticar  → formato/canais/enquadramento
+1. Triagem   (01)  → rdv.py diagnosticar  → formato/canais/enquadramento + perfil PARADO ou DINÂMICO
 2. Decupagem (02)  → rdv.py transcrever + rdv.py analisar → plano.json inicial
 3. Direção   (04, 05, 06 em paralelo; depois 03 revisa estilo) → editam o plano.json
-   ── PORTÃO 1: mostre o plano em linguagem de editor (cortes, gancho, textos, trilha (desligada por padrão),
-      assinatura, pendências). Pergunte "aprova ou ajusta?"
-4. Prévia de trecho → rdv.py render --previa --trecho 30
+   (vídeo parado: gancho visual nos 3 primeiros segundos + inserções/B-roll nos trechos-chave)
+   ── PORTÃO 1 · Agente 00: rdv.py proposta → proposta.md. Mostre no chat o texto final, os destaques,
+      as inserções e a duração aproximada. NADA DE RENDER antes do "aprova" (economia de créditos).
+4. Prévia → rdv.py render --previa [--trecho 30]
    ── PORTÃO 2: envie o trecho. Ajustes voltam ao agente dono do campo.
       As primeiras prévias saem SEM trilha (padrão do cliente), com todos os efeitos sonoros.
       Depois das primeiras versões, PERGUNTE: "Colocamos trilha ou seguimos sem?" Só ligue com o sim.
@@ -124,6 +126,7 @@ S=scripts/rdv.py; D=entrega/<slug>
 python3 $S diagnosticar <bruto> --saida $D
 python3 $S transcrever  <bruto> --saida $D [--modelo medium]
 python3 $S analisar --saida $D --formato vertical|horizontal --canais instagram,tiktok,shorts,youtube,linkedin
+python3 $S proposta --saida $D          # PORTÃO 1: proposta.md para aprovação, sem render
 python3 $S render   --saida $D [--previa] [--trecho 30]
 python3 $S qa       --saida $D
 python3 $S decupagem --saida $D

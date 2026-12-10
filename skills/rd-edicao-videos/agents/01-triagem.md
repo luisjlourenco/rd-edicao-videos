@@ -35,7 +35,14 @@
 - Bruto já vertical: `{"modo": "nenhum"}`.
 - Bruto vertical indo para o horizontal: não recorte. Avise que o guia não define esse caso e sugira regravar ou usar BG horizontal com o vídeo ao centro, a confirmar com o time.
 
-### 4. Alertas de captação (repasse à pessoa, não bloqueiam)
+### 4. Perfil: vídeo parado ou dinâmico
+- `diagnostico.json → dinamismo.perfil` mede câmera (deslocamento) e trocas de plano. Confirme na folha de contato.
+- **Parado:** câmera fixa, um plano, fundo estático (ex.: apresentador sentado na cadeira). Registre no relatório
+  para a direção: o vídeo precisa de **gancho visual nos 3 primeiros segundos** e de **inserções/B-roll nos
+  trechos-chave** (agente 05). O QA cobra os dois.
+- **Dinâmico:** câmera em movimento, vários planos ou B-roll já gravado. Recursos extras só onde somam.
+
+### 5. Alertas de captação (repasse à pessoa, não bloqueiam)
 - Áudio muito baixo ou estourado (`diagnostico.json → alertas`).
 - Resolução abaixo do formato de saída.
 - Texto já gravado na imagem, que pode colidir com legendas.

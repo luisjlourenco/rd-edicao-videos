@@ -8,11 +8,13 @@ Fluxo (cada etapa grava em --saida; os agentes leem e editam o plano.json entre 
   rdv.py diagnosticar BRUTO --saida DIR        # formato, áudio, enquadramento, folha de contato
   rdv.py transcrever BRUTO --saida DIR         # transcrição com minutagem por palavra
   rdv.py analisar --saida DIR --formato vertical --canais instagram,tiktok
+  rdv.py proposta --saida DIR                  # PORTÃO 1: texto, destaques e duração p/ aprovar (sem render)
   rdv.py render --saida DIR --previa --trecho 30   # prévia rápida de um trecho p/ aprovação
   rdv.py render --saida DIR                    # render final
   rdv.py qa --saida DIR                        # compliance com o guia
   rdv.py decupagem --saida DIR                 # relatório para finalização
-  rdv.py tudo BRUTO --formato vertical --canais instagram --saida DIR [--previa]
+  rdv.py tudo BRUTO --formato vertical --canais instagram --saida DIR   # até a proposta (sem render)
+  rdv.py tudo BRUTO ... --renderizar [--previa]                        # segue até render, QA e decupagem
 """
 import argparse
 import json
@@ -22,7 +24,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from rdvideo import analise, comum, decupagem, diagnostico, entrada, qa, render, transcricao  # noqa: E402
+from rdvideo import analise, comum, decupagem, diagnostico, entrada, proposta, qa, render, transcricao  # noqa: E402
 
 
 def _dir(a):
@@ -112,12 +114,21 @@ def cmd_receber(a):
     return 0
 
 
+def cmd_proposta(a):
+    p = proposta.gerar(_dir(a))
+    print(Path(p).read_text(encoding="utf-8"))
+
+
 def cmd_tudo(a):
     d = _dir(a)
     diagnostico.diagnosticar(a.bruto, d)
     transcricao.transcrever(a.bruto, d, modelo=a.modelo)
     a.velocidade = None
     cmd_analisar(a)
+    if not a.renderizar:
+        # economia: nada de render antes de a pessoa aprovar texto, destaques e duração (agente 00)
+        cmd_proposta(a)
+        return 0
     a.plano, a.trecho = None, None
     cmd_render(a)
     rc = cmd_qa(a)
@@ -154,6 +165,7 @@ def main():
             x.add_argument("bruto")
             x.add_argument("--modelo", default="small")
             x.add_argument("--previa", action="store_true")
+            x.add_argument("--renderizar", action="store_true", help="segue até o render (depois da aprovação)")
         x.add_argument("--saida", required=True)
         x.add_argument("--formato", choices=["horizontal", "vertical"], required=True)
         x.add_argument("--canais", required=True, help="youtube,linkedin,instagram,tiktok,shorts")
@@ -163,6 +175,7 @@ def main():
     x.add_argument("--previa", action="store_true", help="render rápido em qualidade baixa")
     x.add_argument("--trecho", type=float, help="só os primeiros N segundos do bruto (aprovação)")
     x.set_defaults(f=cmd_render)
+    x = s.add_parser("proposta"); x.add_argument("--saida", required=True); x.set_defaults(f=cmd_proposta)
     x = s.add_parser("qa"); x.add_argument("--saida", required=True); x.set_defaults(f=cmd_qa)
     x = s.add_parser("decupagem"); x.add_argument("--saida", required=True); x.set_defaults(f=cmd_decupagem)
     a = p.parse_args()

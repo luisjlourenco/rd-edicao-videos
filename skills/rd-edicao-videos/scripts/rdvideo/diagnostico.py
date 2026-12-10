@@ -64,6 +64,48 @@ def centro_movimento(path, info, amostras_fps=4):
     return round(min(0.8, max(0.2, x)), 3), round(confianca, 3)
 
 
+def _deslocamento(a, b):
+    """Deslocamento global (px) entre dois quadros, por correlação de fase: mede movimento de câmera."""
+    A, B = np.fft.fft2(a), np.fft.fft2(b)
+    R = A * np.conj(B)
+    R /= np.abs(R) + 1e-9
+    r = np.fft.ifft2(R).real
+    y, x = np.unravel_index(r.argmax(), r.shape)
+    h, w = a.shape
+    y = y - h if y > h // 2 else y
+    x = x - w if x > w // 2 else x
+    return float(np.hypot(x, y))
+
+
+def dinamismo(path, info, fps=2):
+    """Classifica o bruto em "parado" (câmera fixa, um plano, fundo estático: típico de apresentador
+    sentado) ou "dinamico" (câmera em movimento, vários planos, B-roll já gravado).
+    Vídeo parado pede GANCHO VISUAL nos primeiros segundos e inserções/B-roll nos trechos-chave."""
+    W = 160
+    H = int(round(W * info["altura"] / info["largura"] / 2) * 2)
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-vf",
+                          f"fps={fps},scale={W}:{H},format=gray", "-f", "rawvideo", "-"],
+                         capture_output=True).stdout
+    n = len(raw) // (W * H)
+    if n < 4:
+        return {"perfil": "indefinido"}
+    fr = np.frombuffer(raw[: n * W * H], np.uint8).reshape(n, H, W).astype(np.float32)
+    desl = [_deslocamento(fr[i], fr[i + 1]) for i in range(n - 1)]
+    hist = [np.histogram(f, bins=32, range=(0, 255))[0].astype(np.float32) for f in fr]
+    cortes = 0
+    for a, b in zip(hist, hist[1:]):
+        c = np.corrcoef(a, b)[0, 1]
+        if c < 0.6:
+            cortes += 1
+    mov = float(np.median((np.abs(np.diff(fr, axis=0)) > 30).mean(axis=(1, 2))))
+    camera = float(np.percentile(desl, 90))
+    cortes_min = cortes / max(info["duracao"] / 60, 0.1)
+    parado = camera <= 1.5 and cortes_min < 3
+    return {"perfil": "parado" if parado else "dinamico",
+            "camera_desloc_p90_px": round(camera, 2), "trocas_de_plano_por_min": round(cortes_min, 1),
+            "area_em_movimento": round(mov, 3)}
+
+
 def folha_contato(path, destino, info, colunas=6, linhas=3):
     dur = max(info["duracao"], 0.1)
     n = colunas * linhas
@@ -90,6 +132,7 @@ def diagnosticar(path, saida_dir):
     if info.get("tem_video"):
         x, conf = centro_movimento(path, info)
         resultado["enquadramento"] = {"x_centro_movimento": x, "confianca": conf}
+        resultado["dinamismo"] = dinamismo(path, info)
         resultado["folha_contato"] = folha_contato(path, str(saida / "contato_bruto.jpg"), info)
     # Sugestão de formato pela proporção do bruto (a decisão final é do agente de triagem)
     resultado["formato_sugerido"] = "vertical" if info.get("orientacao") == "vertical" else "horizontal"
@@ -103,6 +146,9 @@ def diagnosticar(path, saida_dir):
         alertas.append(f"Bruto com {info['fps']} fps: movimento pode ficar travado.")
     if info.get("largura") and max(info["largura"], info["altura"]) < 1280:
         alertas.append("Resolução baixa no bruto: a saída 1080p vai ampliar a imagem.")
+    if (resultado.get("dinamismo") or {}).get("perfil") == "parado":
+        alertas.append("Vídeo PARADO (câmera fixa, um plano): planeje gancho visual nos 3 primeiros segundos "
+                       "e inserções/B-roll nos trechos-chave (aprendizados do cliente, item 4b).")
     resultado["alertas"] = alertas
     salvar_json(resultado, saida / "diagnostico.json")
     return resultado

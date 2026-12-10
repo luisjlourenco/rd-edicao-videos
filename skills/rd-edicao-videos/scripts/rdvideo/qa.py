@@ -128,6 +128,54 @@ def verificar(plano, render, saida_dir):
                 add("bloqueante", marca.SECOES["nao_ritmo"], f"Legenda sobreposta ao texto '{tx['texto']}'.",
                     tx["inicio"])
                 break
+    # 5b) Copy enxuta (aprendizados do cliente, item 4): no máximo 3 linhas de copy destacada na tela,
+    #     salvo lockup intencional de tela cheia ("tela_cheia": true). Na tela dividida, troque o bloco
+    #     em vez de acumular linhas.
+    for g in plano.get("texto_cinetico", []):
+        if g.get("pecas"):
+            linhas = sum(1 for k, pc in enumerate(g["pecas"]) if not (k and pc.get("junto")))
+        else:
+            linhas = len(g.get("linhas", []))
+        if linhas > 3 and not g.get("tela_cheia"):
+            add("bloqueante", marca.SECOES["v_legenda"], f"Lockup '{g.get('id', '')}' com {linhas} linhas: máximo 3. "
+                "Divida em blocos que se substituem (ou marque tela_cheia se a fonte grande cobrir a tela).",
+                g.get("inicio"))
+    for ins in plano.get("insercoes", []):
+        if ins.get("modo") == "card_texto" and len(ins.get("linhas") or []) > 3:
+            add("bloqueante", marca.SECOES["v_legenda"], "Card de texto com mais de 3 linhas.", ins.get("inicio"))
+    # inserções: nada de duas camadas de copy disputando a leitura, nada sobre o rosto
+    for ins in met.get("insercoes", []):
+        if ins["modo"] == "tela_cheia":
+            continue
+        c = ins["caixa"]
+        if c[0] < 300 + 180 and c[2] > 780 - 180 and c[1] < 760 and c[3] > 330:
+            add("atencao", marca.SECOES["v_recursos"], "Inserção na faixa do rosto (y 330–760, centro): confira na "
+                "folha de contato que não cobre a cara de quem fala.", ins["inicio"])
+        for lg in met.get("legendas", []):
+            if _no_tempo(ins, lg) and _sobrepoe(c, lg["caixa"]):
+                add("bloqueante", marca.SECOES["nao_ritmo"], "Legenda sobreposta a uma inserção.", ins["inicio"])
+                break
+        for tx in met.get("textos", []):
+            if _no_tempo(ins, tx) and _sobrepoe(c, tx["caixa"]):
+                add("bloqueante", marca.SECOES["nao_ritmo"], f"Inserção sobreposta ao texto '{tx['texto']}'.",
+                    ins["inicio"])
+                break
+    # vídeo parado (diagnóstico): pede gancho visual nos 3 primeiros segundos e inserções nos trechos-chave
+    diag_p = Path(saida_dir) / "diagnostico.json"
+    perfil = (carregar_json(diag_p).get("dinamismo") or {}).get("perfil") if diag_p.exists() else None
+    if perfil == "parado" and fmt == "vertical":
+        segs = plano.get("segmentos", [])
+        s0 = segs[0] if segs else {}
+        t0 = s0.get("inicio", 0) + 3
+        gancho = bool(s0.get("movimento") or s0.get("transicao_entrada")) or any(
+            i.get("inicio", 99) <= t0 for i in plano.get("insercoes", []))
+        if not gancho:
+            add("atencao", marca.SECOES["v_gancho"], "Vídeo parado sem gancho visual nos 3 primeiros segundos: use "
+                "\"movimento\": {\"tipo\": \"zoom_rapido\"} no 1º segmento, uma transição ou uma inserção.")
+        if not plano.get("insercoes") and not plano.get("broll"):
+            add("atencao", marca.SECOES["v_recursos"], "Vídeo parado com apresentador único e nenhuma inserção/B-roll: "
+                "sugira elementos na tela nos trechos-chave.")
+
     for tx in plano.get("textos_tela", []) + plano.get("mogrts", []):
         cor = tx.get("cor")
         if cor and marca.eh_laranja(cor):
