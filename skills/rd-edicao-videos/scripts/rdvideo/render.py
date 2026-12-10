@@ -447,12 +447,12 @@ def renderizar(plano, transc, saida_dir, previa=False, slug=None, limite_s=None)
             for pc in [p for l in g["linhas"] for p in l]:
                 sfx_lista.append({"t": max(g["inicio"], pc["i"]), "tempo": "saida",
                                   "asset": auto.get("asset_cinetico", "sfx_clique_teclado"),
-                                  "volume_db": auto.get("volume_cinetico_db", -30)})
+                                  "volume_db": auto.get("volume_cinetico_db", -38)})
     for it in linha.itens:
         if it.get("transicao_entrada") and auto.get("transicoes", True):
             sfx_lista.append({"t": it["saida_ini"], "tempo": "saida",
                               "asset": auto.get("asset_transicao", "sfx_brilho_entrada"),
-                              "volume_db": auto.get("volume_transicao_db", -24)})
+                              "volume_db": auto.get("volume_transicao_db", -38)})
     for k, s in enumerate(sfx_lista):
         p = caminho_asset(s["asset"])
         t = linha.para_saida(s["t"], "proximo") if s.get("tempo", "bruto") == "bruto" else s["t"]

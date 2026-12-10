@@ -46,7 +46,7 @@ O motor (`render.py`) mapeia para o tempo de saída depois dos cortes, das veloc
   // de = esq | dir | baixo (direção do deslize). Segmento-chave: "zoom": 1.5, "y_centro": 0.40 (close no rosto).
   // As peças devem conter TODA a fala do intervalo: a legenda só some para as palavras que estão na tela.
   "tela_dividida": [{"inicio": 14.12, "fim": 17.86, "bg": "bg_rd_10_animado", "y_corte": 80}], // (03) metade de cima BG oficial, de baixo o apresentador
-  "sfx_automatico": {"cinetico": true, "volume_cinetico_db": -35, "transicoes": false, "volume_transicao_db": -24}, // clique por palavra / brilho por transição (06)
+  "sfx_automatico": {"cinetico": true, "volume_cinetico_db": -38, "transicoes": true, "volume_transicao_db": -38}, // clique por palavra / brilho por transição (06); padrão: todos ligados
   "textos_tela": [                        // vertical: queimados; horizontal: só prévia (03 estilo / 05 conteúdo)
     {"inicio": 0.0, "fim": 2.2, "texto": "Ainda atualiza|o CRM na mão?", "estilo": "gancho", "destaques": ["CRM"], "cor": "#FFFFFF"}
   ],                                      // estilo: gancho | destaque_serif | palavra_chave
@@ -55,7 +55,7 @@ O motor (`render.py`) mapeia para o tempo de saída depois dos cortes, das veloc
   "mogrts": [{"inicio": 6.1, "fim": 10.0, "template": "lower_third", "texto": "Nome · Cargo, RD Station"}], // chaves de mogrts.json (05)
   "broll":  [{"inicio": 20.0, "fim": 24.0, "descricao": "Tela animada de agente de IA", "fonte": "<link do Drive ou 'capturar: …'>"}], // (05)
 
-  "trilha": {"ativo": true, "asset": "din_helium_2_38", "volume_db": -26, "ducking": true}, // chaves de assets-runtime.json (06)
+  "trilha": {"ativo": false, "asset": "din_helium_2_38", "volume_db": -41.6, "ducking": true}, // (06) desligada por padrão; ligar só se a pessoa pedir após as prévias
   "sfx": [{"t": 0.05, "asset": "sfx_pop", "volume_db": -14, "motivo": "entrada do gancho"}], // t no bruto; "tempo":"saida" p/ tempo final (06)
   "audio": {"reduzir_ruido": true, "lufs": -14.0},                                           // (06)
   "cor": {"ajuste": "natural"}                                                               // (03)

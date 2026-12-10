@@ -168,7 +168,9 @@ def verificar(plano, render, saida_dir):
     # 7c) Escuta humana: a IA não ouve. Itens que só uma pessoa confirma.
     escuta = ["Ouvir no fone e no alto-falante do notebook: voz limpa, sem chiado, eco ou estalo nos cortes.",
               "Conferir se nenhuma fala ficou cortada no início ou no fim de um trecho.",
-              "Conferir se a trilha não compete com a voz em nenhum momento."]
+              "Conferir se nenhum efeito sonoro encobre uma palavra da fala."]
+    if (plano.get("trilha") or {}).get("ativo"):
+        escuta.append("Conferir se a trilha não compete com a voz em nenhum momento.")
 
     # 8) Folha de contato do resultado (para revisão visual do agente)
     contato = Path(saida_dir) / "contato_final.jpg"

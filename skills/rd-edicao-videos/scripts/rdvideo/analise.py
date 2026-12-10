@@ -276,9 +276,13 @@ def plano_base(formato, canais, diagnostico, segmentos, dur_saida):
         "textos_tela": [],
         "mogrts": [],
         "broll": [],
-        "trilha": {"ativo": True, "asset": escolher_trilha(formato, dur_saida),
-                   "volume_db": -20 if vertical else -24, "ducking": True},
+        # Padrão do cliente (10/12/2026): SEM trilha nas primeiras versões; a trilha fica pré-escolhida
+        # e só liga ("ativo": true) se a pessoa pedir depois de ver as prévias. Efeitos sonoros: todos.
+        "trilha": {"ativo": False, "asset": escolher_trilha(formato, dur_saida),
+                   "volume_db": -41.6, "ducking": True},
         "sfx": [],
+        "sfx_automatico": {"cinetico": True, "volume_cinetico_db": -38,
+                           "transicoes": True, "volume_transicao_db": -38},
         "audio": {"reduzir_ruido": True, "lufs": marca.LUFS_ALVO},
         "cor": {"ajuste": "natural"},
     }

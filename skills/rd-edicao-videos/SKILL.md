@@ -98,10 +98,12 @@ renderizar em alta só no fim. Se a pessoa pedir "direto", pule os portões 1 e 
 1. Triagem   (01)  → rdv.py diagnosticar  → formato/canais/enquadramento
 2. Decupagem (02)  → rdv.py transcrever + rdv.py analisar → plano.json inicial
 3. Direção   (04, 05, 06 em paralelo; depois 03 revisa estilo) → editam o plano.json
-   ── PORTÃO 1: mostre o plano em linguagem de editor (cortes, gancho, textos, trilha,
+   ── PORTÃO 1: mostre o plano em linguagem de editor (cortes, gancho, textos, trilha (desligada por padrão),
       assinatura, pendências). Pergunte "aprova ou ajusta?"
 4. Prévia de trecho → rdv.py render --previa --trecho 30
    ── PORTÃO 2: envie o trecho. Ajustes voltam ao agente dono do campo.
+      As primeiras prévias saem SEM trilha (padrão do cliente), com todos os efeitos sonoros.
+      Depois das primeiras versões, PERGUNTE: "Colocamos trilha ou seguimos sem?" Só ligue com o sim.
 5. Render final → rdv.py render ; QA (07) → rdv.py qa + revisão visual da folha de contato
    (bloqueante = volta ao agente dono e re-renderiza; repita até não haver bloqueantes)
 6. Publicação (08) → copy por rede + pacote de entrega
